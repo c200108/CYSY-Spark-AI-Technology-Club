@@ -1027,13 +1027,14 @@
 		return language_names[language][1][0];
 	}
 
-	let current_language = base_language;
-	for (const accepted_language of accepted_languages) {
-		if (available_languages.indexOf(accepted_language) !== -1) {
-			current_language = accepted_language;
-			break;
+	// 本站默认简体中文；只有用户在语言菜单里手动选过其他语言时才使用那个语言。
+	let current_language = "zh-simplified";
+	try {
+		const stored_language = localStorage[language_storage_key];
+		if (stored_language && available_languages.indexOf(stored_language) !== -1) {
+			current_language = stored_language;
 		}
-	}
+	} catch (error) { /* no localStorage access */ }
 
 	function get_language() {
 		return current_language;

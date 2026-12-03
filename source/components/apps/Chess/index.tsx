@@ -57,7 +57,7 @@ const PIECE_NAMES: Record<string, string> = {
 
 const skillToMovetimeMs = (skill: number): number => 50 + skill * 100;
 
-const sideName = (side: Side): string => (side === "w" ? "White" : "Black");
+const sideName = (side: Side): string => (side === "w" ? "白方" : "黑方");
 
 const supportsThreadedStockfish = (): boolean =>
   typeof window !== "undefined" &&
@@ -117,7 +117,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
   const [mode, setMode] = useState<GameMode>("hvc");
   const [playerSide, setPlayerSide] = useState<Side>("w");
   const [skill, setSkill] = useState(5);
-  const [status, setStatus] = useState<Status>({ text: "Loading..." });
+  const [status, setStatus] = useState<Status>({ text: "加载中..." });
   const [pgnMoves, setPgnMoves] = useState<string[]>([]);
   const [pgnIndex, setPgnIndex] = useState(-1);
   const [orientation, setOrientation] =
@@ -151,30 +151,30 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
   const computeStatus = (): Status => {
     const chess = chessRef.current;
 
-    if (!chess) return { text: "Loading..." };
+    if (!chess) return { text: "加载中..." };
 
     if (chess.isCheckmate()) {
       const loser = chess.turn();
 
       return {
         className: "over",
-        text: `Checkmate — ${sideName(loser === "w" ? "b" : "w")} wins`,
+        text: `将死，${sideName(loser === "w" ? "b" : "w")}获胜`,
       };
     }
-    if (chess.isStalemate()) return { className: "over", text: "Stalemate" };
+    if (chess.isStalemate()) return { className: "over", text: "逼和" };
     if (chess.isInsufficientMaterial()) {
-      return { className: "over", text: "Draw — insufficient material" };
+      return { className: "over", text: "和棋：子力不足" };
     }
     if (chess.isThreefoldRepetition()) {
-      return { className: "over", text: "Draw — threefold repetition" };
+      return { className: "over", text: "和棋：三次重复局面" };
     }
-    if (chess.isDraw()) return { className: "over", text: "Draw" };
+    if (chess.isDraw()) return { className: "over", text: "和棋" };
 
     if (!isHumanTurn() && thinkingRef.current) {
-      return { className: "thinking", text: "Engine thinking…" };
+      return { className: "thinking", text: "电脑思考中…" };
     }
 
-    return { text: `${sideName(chess.turn())} to move` };
+    return { text: `轮到${sideName(chess.turn())}走棋` };
   };
 
   const refreshStatus = (): void => {
@@ -844,27 +844,27 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
         </div>
       )}
       <nav className="toolbar" role="presentation">
-        <label htmlFor={`chess-mode-${controlId}`}>Mode</label>
+        <label htmlFor={`chess-mode-${controlId}`}>模式</label>
         <select
           id={`chess-mode-${controlId}`}
           onChange={onModeChange}
           value={mode}
         >
-          <option value="hvc">Human vs Computer</option>
-          <option value="hvh">Human vs Human</option>
-          <option value="cvc">Computer vs Computer</option>
+          <option value="hvc">人机对战</option>
+          <option value="hvh">双人对战</option>
+          <option value="cvc">电脑对战</option>
         </select>
-        <label htmlFor={`chess-side-${controlId}`}>Side</label>
+        <label htmlFor={`chess-side-${controlId}`}>执棋</label>
         <select
           disabled={mode !== "hvc"}
           id={`chess-side-${controlId}`}
           onChange={onSideChange}
           value={playerSide}
         >
-          <option value="w">White</option>
-          <option value="b">Black</option>
+          <option value="w">白方</option>
+          <option value="b">黑方</option>
         </select>
-        <label htmlFor={`chess-skill-${controlId}`}>Difficulty</label>
+        <label htmlFor={`chess-skill-${controlId}`}>难度</label>
         <select
           disabled={mode === "hvh"}
           id={`chess-skill-${controlId}`}
@@ -879,14 +879,14 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
         </select>
         <div className="actions">
           <button className="action-btn" onClick={newGame} type="button">
-            New Game
+            新对局
           </button>
           <button
             className="action-btn secondary"
             onClick={onFlip}
             type="button"
           >
-            Flip Board
+            翻转棋盘
           </button>
         </div>
       </nav>
@@ -897,7 +897,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
           {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- An application board handles its own keys */}
           <div
             ref={boardElRef}
-            aria-label="Chess board"
+            aria-label="棋盘"
             className="board"
             onBlur={() => setBoardFocused(false)}
             onFocus={() => setBoardFocused(true)}
@@ -915,7 +915,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
       {pgnMoves.length > 0 && (
         <div className="pgn-nav">
           <button
-            aria-label="First move"
+            aria-label="第一步"
             className="pgn-btn"
             disabled={pgnIndex === -1}
             onClick={() => jumpTo(-1)}
@@ -924,7 +924,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
             ⏮
           </button>
           <button
-            aria-label="Previous move"
+            aria-label="上一步"
             className="pgn-btn"
             disabled={pgnIndex === -1}
             onClick={() => jumpTo(pgnIndex - 1)}
@@ -936,7 +936,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
             {pgnIndex + 1} / {pgnMoves.length}
           </span>
           <button
-            aria-label="Next move"
+            aria-label="下一步"
             className="pgn-btn"
             disabled={pgnIndex === pgnMoves.length - 1}
             onClick={() => jumpTo(pgnIndex + 1)}
@@ -945,7 +945,7 @@ const Chess: FC<ComponentProcessProps> = ({ id }) => {
             ▶
           </button>
           <button
-            aria-label="Last move"
+            aria-label="最后一步"
             className="pgn-btn"
             disabled={pgnIndex === pgnMoves.length - 1}
             onClick={() => jumpTo(pgnMoves.length - 1)}

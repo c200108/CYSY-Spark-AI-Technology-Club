@@ -15,6 +15,7 @@ export const VideoResizeKey: Record<string, number> = {
 
 export const config = {
   autoplay: true,
+  language: "zh-CN",
   controlBar: {
     children: [
       "playToggle",

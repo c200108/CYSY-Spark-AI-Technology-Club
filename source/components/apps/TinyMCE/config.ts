@@ -15,6 +15,7 @@ export const config = {
   contextmenu: "",
   draggable_modal: true,
   help_accessibility: false,
+  language: "zh_CN",
   image_advtab: true,
   plugins,
   promotion: false,
@@ -22,4 +23,4 @@ export const config = {
   toolbar,
 };
 
-export const DEFAULT_SAVE_PATH = `${DESKTOP_PATH}/New Rich Text Document.whtml`;
+export const DEFAULT_SAVE_PATH = `${DESKTOP_PATH}/新建富文本文档.whtml`;

@@ -398,6 +398,7 @@ const directory: Processes = {
     libs: [
       "/Program Files/Video.js/video-js.min.css",
       "/Program Files/Video.js/video.min.js",
+      "/Program Files/Video.js/zh-CN.js",
       "/Program Files/Video.js/Youtube.min.js",
     ],
     title: "视频播放器",

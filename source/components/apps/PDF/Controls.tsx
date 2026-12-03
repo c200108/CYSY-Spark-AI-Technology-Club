@@ -95,7 +95,7 @@ const Controls: FC<ComponentProcessProps> = ({ id }) => {
         {count !== 0 && (
           <li className="pages">
             <input
-              aria-label="Page number"
+              aria-label="页码"
               enterKeyHint="go"
               inputMode="numeric"
               {...pageInput}
@@ -110,12 +110,12 @@ const Controls: FC<ComponentProcessProps> = ({ id }) => {
             onClick={() =>
               argument(id, "scale", scales[scales.indexOf(scale) - 1])
             }
-            {...label("Zoom out")}
+            {...label("缩小")}
           >
             <Subtract />
           </Button>
           <input
-            aria-label="Zoom level"
+            aria-label="缩放比例"
             disabled={rendering || count === 0}
             enterKeyHint="done"
             {...scaleInput}
@@ -126,7 +126,7 @@ const Controls: FC<ComponentProcessProps> = ({ id }) => {
             onClick={() =>
               argument(id, "scale", scales[scales.indexOf(scale) + 1])
             }
-            {...label("Zoom in")}
+            {...label("放大")}
           >
             <Add />
           </Button>
@@ -144,7 +144,7 @@ const Controls: FC<ComponentProcessProps> = ({ id }) => {
 
             link.click();
           }}
-          {...label("Download")}
+          {...label("下载")}
         >
           <Download />
         </Button>
@@ -167,7 +167,7 @@ const Controls: FC<ComponentProcessProps> = ({ id }) => {
               type: "pdf",
             });
           }}
-          {...label("Print")}
+          {...label("打印")}
         >
           <Print />
         </Button>
