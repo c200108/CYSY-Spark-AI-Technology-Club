@@ -14,7 +14,7 @@ import { FOCUSABLE_ELEMENT, PREVENT_SCROLL } from "utils/constants";
 import { haltEvent, hasFinePointer, label } from "utils/functions";
 import { spotlightEffect } from "utils/spotlightEffect";
 
-const DAY_NAMES = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const DAY_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
 
 type CalendarProps = {
   toggleCalendar: (showCalendar?: boolean) => void;
@@ -93,7 +93,7 @@ const Calendar: FC<CalendarProps> = ({ toggleCalendar }) => {
     calendar && (
       <StyledCalendar
         ref={calendarRef}
-        aria-label="Date and Time Information"
+        aria-label="日期和时间信息"
         id="calendar"
         onContextMenu={haltEvent}
         onKeyDown={(event) => {
@@ -118,18 +118,16 @@ const Calendar: FC<CalendarProps> = ({ toggleCalendar }) => {
               <td colSpan={DAY_NAMES.length}>
                 <div>
                   <header aria-live="polite">
-                    {`${date.toLocaleString("default", {
-                      month: "long",
-                    })}, ${date.getFullYear()}`}
+                    {`${date.getFullYear()}年${date.getMonth() + 1}月`}
                   </header>
                   <nav role="presentation">
                     <Button
                       onClick={() => changeMonth(-1)}
-                      {...label("Previous")}
+                      {...label("上一个")}
                     >
                       <Up />
                     </Button>
-                    <Button onClick={() => changeMonth(1)} {...label("Next")}>
+                    <Button onClick={() => changeMonth(1)} {...label("下一个")}>
                       <Down />
                     </Button>
                   </nav>

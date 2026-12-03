@@ -120,7 +120,7 @@ const SearchBar: FCWithRef<HTMLInputElement, SearchBarProps> = ({
           setSearchTerm(target.value);
         }}
         onFocus={() => preloadLibs([SEARCH_LIB, FILE_INDEX])}
-        placeholder="Search"
+        placeholder="搜索"
         {...SEARCH_INPUT_PROPS}
         aria-label="Search Box"
       />

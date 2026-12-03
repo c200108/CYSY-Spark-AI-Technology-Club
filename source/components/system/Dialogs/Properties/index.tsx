@@ -138,7 +138,7 @@ const Properties: FC<ComponentProcessProps> = ({ id }) => {
           onKeyDown={onTabKeyDown}
           role="tab"
         >
-          General
+          常规
         </StyledButton>
         {hasDetails && (
           <StyledButton
@@ -150,7 +150,7 @@ const Properties: FC<ComponentProcessProps> = ({ id }) => {
             onKeyDown={onTabKeyDown}
             role="tab"
           >
-            Details
+            详细信息
           </StyledButton>
         )}
       </div>

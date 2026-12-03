@@ -80,7 +80,7 @@ const Details: FC<{
           className="back"
           onClick={() => setActiveItem("")}
           type="button"
-          {...label("Back")}
+          {...label("后退")}
         >
           <RightArrow />
         </button>
@@ -104,12 +104,12 @@ const Details: FC<{
         <table>
           <tbody>
             <tr>
-              <th scope="row">Location</th>
+              <th scope="row">位置</th>
               <td onClick={openFile}>{info.url}</td>
             </tr>
             {!isYTUrl && !isNostrUrl && !isDirectory && (
               <tr>
-                <th scope="row">Last modified</th>
+                <th scope="row">上次修改时间</th>
                 <td>
                   {new Date(getModifiedTime(info.url, stats)).toLocaleString(
                     DEFAULT_LOCALE
@@ -124,7 +124,7 @@ const Details: FC<{
         <li>
           <Button onClick={openFile}>
             <Open />
-            Open
+            打开
           </Button>
         </li>
         {dirname(baseUrl) !== "." && (

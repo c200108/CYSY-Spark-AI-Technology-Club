@@ -278,7 +278,7 @@ export const handleFileInputEvent = (
           },
           directory,
           name: filePath,
-          operation: "Moving",
+          operation: "正在移动",
           read: async () => {
             if (aborted || dirname(filePath) === ".") return;
 

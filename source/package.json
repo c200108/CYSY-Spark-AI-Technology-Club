@@ -1,10 +1,9 @@
 {
-  "name": "daedalos",
+  "name": "cysy-spark-ai-club",
   "version": "2.0.0",
-  "description": "Desktop environment in the browser",
+  "description": "CYSY Spark AI 技术社团学生作品展示桌面（基于 daedalOS）",
   "author": {
-    "name": "Dustin Brett",
-    "email": "dustinbrett@gmail.com",
+    "name": "CYSY Spark AI Technology Club",
     "url": "https://club.ru6.top"
   },
   "license": "MIT",
@@ -22,25 +21,13 @@
     "build:fs:public": "node scripts/fs2json.js --exclude .index,private --out public/.index/fs.9p.json ./public",
     "build:minify": "node scripts/minifyHtml.js && node scripts/minifyJs.js",
     "build:prebuild": "node scripts/robots.js && node scripts/rssBuilder.js && node scripts/searchIndex.js && node scripts/preloadIcons.js && node scripts/cacheShortcuts.js && yarn build:fs:public && yarn build:fs:private",
-    "docker:build": "docker build -t daedalos .",
-    "docker:run": "docker run -dp 3000:3000 --rm --name daedalos daedalos",
     "dev": "next dev --webpack",
     "dev:ssl": "cross-env TRUST_STORES=system next dev --webpack --experimental-https",
-    "e2e": "playwright test",
-    "e2e:ui": "playwright test --ui",
     "lint": "oxlint",
-    "prepare": "husky",
     "prettier": "prettier --write .",
     "serve": "serve out",
     "stylelint": "stylelint --formatter=verbose **/*.ts*",
-    "test": "jest",
-    "unused-scan": "knip",
     "update": "yarn upgrade-interactive --latest"
-  },
-  "lint-staged": {
-    "*": "prettier --ignore-unknown --write",
-    "*.{ts,tsx}": "stylelint --fix",
-    "*.{js,ts,tsx}": "oxlint --fix --no-error-on-unmatched-pattern"
   },
   "resolutions": {
     "@emotion/is-prop-valid": "^1.4.0"

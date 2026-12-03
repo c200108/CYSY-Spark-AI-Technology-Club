@@ -28,7 +28,7 @@ const StyledNavigation = styled.nav`
       top: -1px;
     }
 
-    &[title="Recent locations"] {
+    &[title="最近的位置"] {
       left: 55px;
       position: absolute;
 

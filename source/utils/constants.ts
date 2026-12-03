@@ -14,7 +14,7 @@ export const IFRAME_CONFIG = {
     "allow-downloads allow-forms allow-modals allow-pointer-lock allow-popups allow-presentation allow-same-origin allow-scripts",
 };
 
-export const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "zh-CN";
 
 export const DEFAULT_ASCENDING = true;
 
@@ -297,7 +297,7 @@ export const DYNAMIC_EXTENSION = new Set([
 
 export const SAVE_TITLE_CHAR = "\u25CF";
 
-export const ROOT_NAME = "My PC";
+export const ROOT_NAME = "此电脑";
 
 export const SYSTEM_PATH = "/System";
 
@@ -376,14 +376,14 @@ export const DEFAULT_SCROLLBAR_WIDTH = 17;
 export const TASKBAR_HEIGHT = 30;
 
 export const PACKAGE_DATA = {
-  alias: "daedalOS",
+  alias: "CYSY Spark AI 社团",
   author: {
-    email: "dustinbrett@gmail.com",
-    name: "Dustin Brett",
-    npub: "npub10l3amzckl56834tgsvdafrg5dtux9aam9maqvudjfsjtnjjdduaqj0sehy",
-    url: "https://dustinbrett.com",
+    email: "",
+    name: "CYSY Spark AI Technology Club",
+    npub: "",
+    url: "https://club.ru6.top",
   },
-  description: "Desktop environment in the browser",
+  description: "CYSY Spark AI 技术社团学生作品展示桌面",
   license: "MIT",
   version: "2.0.0",
 };

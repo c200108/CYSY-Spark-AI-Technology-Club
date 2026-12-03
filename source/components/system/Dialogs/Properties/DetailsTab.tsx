@@ -42,17 +42,17 @@ const DetailsTab: FC<TabProps> = ({
           <thead>
             <tr>
               <th className="property" scope="col">
-                Property
+                属性
               </th>
               <th className="value" scope="col">
-                Value
+                值
               </th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr className="header">
-                <td colSpan={2}>Loading...</td>
+                <td colSpan={2}>加载中...</td>
               </tr>
             )}
             {!loading &&

@@ -17,12 +17,12 @@ const useClockContextMenu = (
     return [
       {
         action: () => setClockSource("local"),
-        label: "Local time",
+        label: "本地时间",
         toggle: isLocal,
       },
       {
         action: () => setClockSource("ntp"),
-        label: "Server time",
+        label: "服务器时间",
         toggle: !isLocal,
       },
     ];

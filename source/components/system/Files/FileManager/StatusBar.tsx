@@ -92,7 +92,7 @@ const StatusBar: FC<StatusBarProps> = ({
       {...fileDrop}
     >
       <div role="group" {...label("Total item count")}>
-        {count} item{count === 1 ? "" : "s"}
+        {count} 个项目
       </div>
       {showSelected && selected.length > 0 && (
         <div
@@ -100,7 +100,7 @@ const StatusBar: FC<StatusBarProps> = ({
           role="group"
           {...label("Selected item count and size")}
         >
-          {selected.length} item{selected.length === 1 ? "" : "s"} selected
+          已选择 {selected.length} 个项目
           {selectedSize !== UNKNOWN_SIZE && selectedSize !== UNCALCULATED_SIZE
             ? `\u00A0\u00A0${getFormattedSize(selectedSize)}`
             : ""}
@@ -112,7 +112,7 @@ const StatusBar: FC<StatusBarProps> = ({
           className={view === "details" ? "active" : undefined}
           onClick={() => setView("details")}
           {...label(
-            "Displays information about each item\nin the window.  (Ctrl+Shift+6)",
+            "显示窗口中每一项的相关信息。（Ctrl+Shift+6）",
             "Details view"
           )}
         >
@@ -127,7 +127,7 @@ const StatusBar: FC<StatusBarProps> = ({
           className={view === "icon" ? "active" : undefined}
           onClick={() => setView("icon")}
           {...label(
-            "Display items by using medium\nthumbnails.  (Ctrl+Shift+3)",
+            "使用中等缩略图显示项目。（Ctrl+Shift+3）",
             "Medium icons view"
           )}
         >

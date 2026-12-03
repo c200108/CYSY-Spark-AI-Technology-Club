@@ -4,7 +4,7 @@ import { getProcesses, useProcessesActions } from "contexts/process";
 import { PROCESS_DELIMITER, SHORTCUT_EXTENSION } from "utils/constants";
 import { getExtension } from "utils/functions";
 
-export type Operation = "Converting" | "Copying" | "Extracting" | "Moving";
+export type Operation = "正在转换" | "正在复制" | "正在解压" | "正在移动";
 
 export type FileReaders = [File, string, FileReader][];
 

@@ -90,15 +90,15 @@ const METADATA = {
   Documents: {
     icon: <Documents />,
     subtitle: "for documents",
-    title: "Documents",
+    title: "文档",
   },
   Photos: {
     icon: <Pictures />,
-    title: "Photos",
+    title: "照片",
   },
   Videos: {
     icon: <Videos />,
-    title: "Videos",
+    title: "视频",
   },
 } as Record<TabName, TabData>;
 
@@ -401,7 +401,7 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
                   {...(hasTabPanel && { "aria-controls": tabPanel.id })}
                   {...label(
                     tab === "All"
-                      ? "Find the most relevant results"
+                      ? "查找最相关的结果"
                       : `Find results in ${tab}`,
                     tab
                   )}
@@ -415,7 +415,7 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
             <Button
               className="close-button"
               onClick={() => closeSearch(isKeyboardNavigating())}
-              {...label("Close Search")}
+              {...label("关闭搜索")}
             >
               <CloseIcon />
             </Button>
@@ -428,7 +428,7 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
             >
               <section>
                 <figure>
-                  <figcaption>Suggested</figcaption>
+                  <figcaption>推荐</figcaption>
                   <StyledSuggestions>
                     {SUGGESTED.map((app) => (
                       <li key={app} title={directory[app].title}>
@@ -455,7 +455,7 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
               <section>
                 {recentFiles.length > 0 && (
                   <StyledFiles>
-                    <figcaption>Recent</figcaption>
+                    <figcaption>最近</figcaption>
                     <ol>
                       {recentFiles.map(([file, pid, title], index) => (
                         <li key={`${file}${pid}`}>
@@ -490,7 +490,7 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
                 <figure className="card">
                   <figcaption>
                     <Games />
-                    Games for you
+                    推荐游戏
                   </figcaption>
                   <ol>
                     {GAMES.filter(
@@ -608,12 +608,12 @@ const Search: FC<SearchProps> = ({ toggleSearch }) => {
                 (bestMatchElement as HTMLElement)?.click();
               }
             }}
-            placeholder="Type here to search"
+            placeholder="在这里输入以搜索"
             style={{
               caretColor: showCaret ? undefined : "transparent",
             }}
             {...SEARCH_INPUT_PROPS}
-            aria-label="Type here to search"
+            aria-label="在这里输入以搜索"
           />
         </motion.div>
       </div>

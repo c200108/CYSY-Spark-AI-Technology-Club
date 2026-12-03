@@ -11,7 +11,7 @@ const StyledComponentError = styled.div`
   width: 100%;
 `;
 
-const ERROR_MESSAGE = "Error occurred within component.";
+const ERROR_MESSAGE = "组件内部出错。";
 
 const ComponentError: FC = () => (
   <StyledComponentError role="alert">{ERROR_MESSAGE}</StyledComponentError>

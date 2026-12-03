@@ -101,7 +101,7 @@ const SUPPORTED_IMAGE_TYPES = /^image\/(?:avif|bmp|gif|jpeg|png|webp)$/;
 const MARKED_LIB = "/Program Files/Marked/marked.min.js";
 // DeepSeek's 4096 token context also has to hold its reasoning
 const MAX_WEB_LLM_SUMMARIZE_LENGTH = 8000;
-const NOTHING_TO_SUMMARIZE = "There's no text I can summarize in that file.";
+const NOTHING_TO_SUMMARIZE = "这个文件里没有可以总结的文本。";
 
 const withSummarizer = async (
   summarizer: Summarizer | undefined,
@@ -485,7 +485,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
       await respond();
     } catch (error) {
       if (!signal.aborted) {
-        console.error("Failed to create response.", error);
+        console.error("生成回答失败。", error);
         finishResponse(
           id,
           (error as Error).name === "QuotaExceededError" ? "context" : "failed"
@@ -702,7 +702,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
             <Button
               className="close"
               onClick={() => closeAI(isKeyboardNavigating())}
-              {...label("Close")}
+              {...label("关闭")}
             >
               <CloseIcon />
             </Button>
@@ -715,9 +715,9 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
             <AIIcon /> {AI_TITLE}
           </div>
           <div className="convo-style">
-            Choose a conversation style
+            选择对话风格
             <div
-              aria-label="Choose a conversation style"
+              aria-label="选择对话风格"
               className="buttons"
               role="group"
             >
@@ -793,7 +793,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                 {(index === 0 || conversation[index - 1].type !== type) && (
                   <div className="avatar">
                     {type === "user" ? <PersonIcon /> : <AIIcon />}
-                    {type === "user" ? "You" : "AI"}
+                    {type === "user" ? "你" : "AI"}
                   </div>
                 )}
                 {(thinking || thoughts) && (
@@ -862,7 +862,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                       }
                     }}
                     type="button"
-                    {...label(copiedIndex === index ? "Copied" : "Copy")}
+                    {...label(copiedIndex === index ? "已复制" : "Copy")}
                   >
                     <CopyIcon />
                   </button>
@@ -878,7 +878,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                         }
                       }}
                       type="button"
-                      {...label("Edit")}
+                      {...label("编辑")}
                     >
                       <EditIcon />
                     </button>
@@ -892,7 +892,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                         )
                       }
                       type="button"
-                      {...label("Read aloud")}
+                      {...label("朗读")}
                     >
                       <SpeakIcon />
                     </button>
@@ -905,7 +905,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                           saveCanvasImage(index, text, DESKTOP_PATH)
                         }
                         type="button"
-                        {...label("Save")}
+                        {...label("保存")}
                       >
                         <SaveIcon />
                       </button>
@@ -918,7 +918,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                           )
                         }
                         type="button"
-                        {...label("Set as background")}
+                        {...label("设置为桌面背景")}
                       >
                         <BackgroundIcon />
                       </button>
@@ -973,7 +973,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                 type="button"
               >
                 {!progressMessage && <StopIcon />}
-                {progressMessage || "Stop Responding"}
+                {progressMessage || "停止回答"}
               </button>
             </div>
           )}
@@ -981,15 +981,15 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
             <div className="failed-session">
               <WarningIcon />
               {responseError === "context"
-                ? "It might be time to move onto a new topic."
-                : "Something went wrong."}
+                ? "也许该换个话题了。"
+                : "出错了。"}
               <button
                 onClick={responseError === "context" ? newTopic : retry}
                 type="button"
               >
                 {responseError === "context"
-                  ? "Let's start over."
-                  : "Try again."}
+                  ? "我们重新开始吧。"
+                  : "请重试。"}
               </button>
             </div>
           )}
@@ -1010,7 +1010,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
                     )
                   }
                   type="button"
-                  {...label("Remove image")}
+                  {...label("移除图片")}
                 >
                   <CloseIcon />
                 </button>
@@ -1020,7 +1020,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
         )}
         <textarea
           ref={textAreaRef}
-          aria-label="Ask me anything"
+          aria-label="有什么想问的"
           disabled={responseError === "context"}
           onBlur={autoSizeText}
           onChange={(event) => {
@@ -1043,13 +1043,13 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
           onPaste={({ clipboardData }) => {
             if (imageInput) addImages([...clipboardData.files]);
           }}
-          placeholder="Ask me anything..."
+          placeholder="有什么想问的..."
         />
         <button
           className="new-topic"
           onClick={newTopic}
           type="button"
-          {...label("New topic")}
+          {...label("新话题")}
         >
           <ChatIcon />
         </button>
@@ -1059,7 +1059,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
               className="add-image"
               onClick={() => fileInputRef.current?.click()}
               type="button"
-              {...label("Add an image")}
+              {...label("添加图片")}
             >
               <ImageIcon />
             </button>
@@ -1086,7 +1086,7 @@ const AIChat: FC<AIChatProps> = ({ toggleAI }) => {
             onClick: addUserPrompt,
           })}
           type="button"
-          {...label("Submit")}
+          {...label("发送")}
         >
           {typing ? <SendFilledIcon /> : <SendIcon />}
         </button>

@@ -11,7 +11,7 @@ const useResultsContextMenu = (url: string): ContextMenuCapture => {
   return contextMenu(() => [
     {
       action: () => open("FileExplorer", { url: dirname(url) }, ""),
-      label: "Open file location",
+      label: "打开文件所在位置",
       SvgIcon: OpenFolder,
     },
   ]);

@@ -518,7 +518,7 @@ const useFolder = (
   };
   const { openTransferDialog } = useTransferDialog();
   const extractFiles = async (path: string): Promise<void> => {
-    openTransferDialog(undefined, path, "Extracting");
+    openTransferDialog(undefined, path, "正在解压");
 
     const closeDialog = (): void =>
       close(`Transfer${PROCESS_DELIMITER}${path}`);
@@ -554,7 +554,7 @@ const useFolder = (
               directory: join(directory, uniqueName),
               done: () => updateFolder(directory, uniqueName),
               name: extractPath,
-              operation: "Extracting",
+              operation: "正在解压",
               // One at a time, so only the current batch is in memory
               read: () => {
                 extracting = extracting
@@ -676,7 +676,7 @@ const useFolder = (
           }
         },
         name: pasteEntry,
-        operation: moving ? "Moving" : "Copying",
+        operation: moving ? "正在移动" : "正在复制",
         read: async () => {
           if (aborted) return;
 

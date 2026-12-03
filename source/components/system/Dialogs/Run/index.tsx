@@ -229,7 +229,7 @@ const Run: FC<ComponentProcessProps> = ({ id }) => {
         <figcaption>{MESSAGE}</figcaption>
       </figure>
       <div>
-        <label htmlFor={OPEN_ID}>Open:</label>
+        <label htmlFor={OPEN_ID}>打开：</label>
         <div>
           <input
             ref={inputRef}
@@ -290,13 +290,13 @@ const Run: FC<ComponentProcessProps> = ({ id }) => {
           disabled={isEmptyInput || running}
           onClick={() => runResource(inputRef.current?.value.trim())}
         >
-          OK
+          确定
         </StyledButton>
         <StyledButton
           disabled={running}
           onClick={() => closeWithTransition(id)}
         >
-          Cancel
+          取消
         </StyledButton>
       </nav>
     </StyledRun>

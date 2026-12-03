@@ -180,8 +180,8 @@ const useTerminal = ({
           .read(`\r\n${cd.current}${PROMPT_CHARACTER}`)
           .then((command) => processCommand.current?.(command).then(prompt));
 
-      localEcho.println(`${alias} [Version ${displayVersion()}]`);
-      localEcho.println(`By ${author.name}. ${displayLicense}.`);
+      localEcho.println(`${alias} [版本 ${displayVersion()}]`);
+      localEcho.println(`${author.name}，基于 daedalOS 开源项目。${displayLicense}。`);
 
       if (initialCommand.current) {
         localEcho.println(

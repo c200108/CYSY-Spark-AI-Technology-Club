@@ -3,7 +3,7 @@ export type LocaleTimeDate = {
   time: string;
 };
 
-const DEFAULT_LOCALE = "en";
+const DEFAULT_LOCALE = "zh-CN";
 
 const dateFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
   day: "numeric",
@@ -13,7 +13,7 @@ const dateFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
 
 const timeFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
   hour: "numeric",
-  hour12: true,
+  hour12: false,
   minute: "2-digit",
   second: "2-digit",
 });
