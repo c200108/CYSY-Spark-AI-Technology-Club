@@ -53,8 +53,8 @@ export const useFaviconAndTitle = (): {
 
       // eslint-disable-next-line react/set-state-in-effect -- Mirrors the foreground window into the document head
       if (title !== documentTitle) setTitle(documentTitle);
-      if (favIcon !== processIcon || !favIcon) {
-        setFavIcon(encodeURI(processIcon) || FAVICON_BASE_PATH);
+      if (favIcon !== FAVICON_BASE_PATH) {
+        setFavIcon(FAVICON_BASE_PATH);
       }
     } else {
       resetFaviconAndTitle();

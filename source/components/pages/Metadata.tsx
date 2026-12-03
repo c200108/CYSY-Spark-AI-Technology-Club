@@ -49,6 +49,7 @@ const Metadata: FC = () => {
   return (
     <Head>
       <title>{title}</title>
+      <link href="/favicon.ico" key="static-icon" rel="icon" sizes="any" />
       {Favicon}
       <meta
         content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content"

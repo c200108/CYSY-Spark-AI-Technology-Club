@@ -6,6 +6,8 @@ import SidebarButton, {
 import {
   AllApps,
   Documents,
+  ExitFullscreen,
+  Fullscreen,
   Pictures,
   Power,
   SideMenu,
@@ -16,6 +18,7 @@ import { useRootFs } from "contexts/fileSystem";
 import { resetStorageAndReload } from "contexts/fileSystem/useAsyncFs";
 import { useProcessesActions } from "contexts/process";
 import { useSessionActions } from "contexts/session";
+import { useViewport } from "contexts/viewport";
 import { HOME, TASKBAR_HEIGHT } from "utils/constants";
 import { haltEvent, viewHeight } from "utils/functions";
 import { isKeyboardNavigating } from "utils/keyboard";
@@ -40,6 +43,8 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
   const rootFs = useRootFs();
   const { open } = useProcessesActions();
   const { setHaltSession } = useSessionActions();
+  const { fullscreenElement, toggleFullscreen } = useViewport();
+  const isFullscreen = fullscreenElement === document.documentElement;
   const [collapsed, setCollapsed] = useState(true);
   const expandTimer = useRef(0);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -70,6 +75,12 @@ const Sidebar: FC<SidebarProps> = ({ height }) => {
     (vh - TASKBAR_HEIGHT) / sizes.startMenu.sideBar.width
   );
   const bottomButtons = [
+    {
+      action: () => toggleFullscreen(),
+      icon: isFullscreen ? <ExitFullscreen /> : <Fullscreen />,
+      name: isFullscreen ? "退出全屏" : "全屏显示",
+      ...(collapsed && { tooltip: isFullscreen ? "退出全屏" : "全屏显示" }),
+    },
     buttonAreaCount > 3
       ? {
           action: () =>

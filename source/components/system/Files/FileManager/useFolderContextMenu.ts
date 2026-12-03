@@ -1,5 +1,4 @@
 import { basename, dirname, join } from "path";
-import { WALLPAPER_MENU } from "components/system/Desktop/Wallpapers/constants";
 import { getIconByFileExtension } from "components/system/Files/FileEntry/functions";
 import { type FolderActions } from "components/system/Files/FileManager/useFolder";
 import {
@@ -25,14 +24,15 @@ import {
   useSortOrder,
   useWallpaperImage,
 } from "contexts/session";
-import { useWebGPUCheck } from "hooks/useWebGPUCheck";
 import { CLOSE_EFFECT_NAMES } from "utils/closeEffect";
 import {
+  DEFAULT_WALLPAPER,
   DESKTOP_PATH,
   FOLDER_ICON,
   INDEX_FILE,
   MENU_SEPERATOR,
   MOUNTABLE_EXTENSIONS,
+  PICTURES_FOLDER,
   PROCESS_DELIMITER,
 } from "utils/constants";
 import {
@@ -156,7 +156,8 @@ const useFolderContextMenu = (
   isStartMenu?: boolean
 ): ContextMenuCapture => {
   const { contextMenu } = useMenuActions();
-  const { exists, mapFs, updateFolder, writeFile } = useFileSystemActions();
+  const { deletePath, exists, mapFs, updateFolder, writeFile } =
+    useFileSystemActions();
   const pasteList = usePasteList();
   const rootFs = useRootFs();
   const {
@@ -188,13 +189,43 @@ const useFolderContextMenu = (
         : updateSortBy(value, defaultIsAscending)
     );
   };
+  const uploadWallpaper = (): void => {
+    const input = document.createElement("input");
+
+    input.type = "file";
+    input.accept = "image/*";
+    input.addEventListener("change", async () => {
+      const [file] = input.files || [];
+
+      if (!file) return;
+
+      const previousWallpaper = wallpaperImage;
+      const uploadedPrefix = `${PICTURES_FOLDER}/desktop-wallpaper-`;
+      const newWallpaper = `${uploadedPrefix}${Date.now()}${
+        getExtension(file.name).toLowerCase() || ".png"
+      }`;
+
+      await writeFile(newWallpaper, await blobToBuffer(file), true);
+      updateFolder(PICTURES_FOLDER, basename(newWallpaper));
+
+      if (isGlobalMusicVisualizationRunning()) stopGlobalMusicVisualization();
+
+      setSessionWallpaper(newWallpaper);
+
+      // Only keep the most recent uploaded wallpaper
+      if (previousWallpaper.startsWith(uploadedPrefix)) {
+        await deletePath(previousWallpaper);
+        updateFolder(PICTURES_FOLDER);
+      }
+    });
+    input.click();
+  };
   const canCapture =
     isDesktop &&
     typeof window !== "undefined" &&
     typeof navigator?.mediaDevices?.getDisplayMedia === "function" &&
     (window?.MediaRecorder?.isTypeSupported(MIME_TYPE_VIDEO_WEBM) ||
       window?.MediaRecorder?.isTypeSupported(MIME_TYPE_VIDEO_MP4));
-  const hasWebGPU = useWebGPUCheck();
   const updateDesktopIconPositions = (
     names: string[],
     event?: CaptureTriggerEvent
@@ -410,28 +441,20 @@ const useFolderContextMenu = (
                       MENU_SEPERATOR,
                     ]
                   : []),
-                ...WALLPAPER_MENU.filter(
-                  ({ requiresWebGPU }) => !requiresWebGPU || hasWebGPU
-                ).map(({ hasAlt = true, id, name }) => ({
+                {
+                  action: uploadWallpaper,
+                  label: "上传图片作为背景…",
+                },
+                {
                   action: () => {
                     if (isMusicVisualizationRunning) {
                       stopGlobalMusicVisualization();
                     }
-                    setSessionWallpaper(
-                      `${id}${
-                        hasAlt &&
-                        wallpaperImage.startsWith(id) &&
-                        !wallpaperImage.endsWith(" ALT")
-                          ? " ALT"
-                          : ""
-                      }`
-                    );
+                    setSessionWallpaper(DEFAULT_WALLPAPER);
                   },
-                  label: name || id,
-                  toggle: hasAlt
-                    ? wallpaperImage.startsWith(id)
-                    : wallpaperImage === id,
-                })),
+                  label: "恢复默认背景",
+                  toggle: wallpaperImage === DEFAULT_WALLPAPER,
+                },
               ],
             },
             {

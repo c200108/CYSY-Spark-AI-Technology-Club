@@ -24,7 +24,7 @@ export const DEFAULT_CLOSE_EFFECT = "None";
 
 export const DEFAULT_THEME: ThemeName = "defaultTheme";
 
-export const DEFAULT_WALLPAPER = "GALAXY";
+export const DEFAULT_WALLPAPER = "/System/Wallpapers/default.jpg";
 
 export const DEFAULT_WALLPAPER_FIT: WallpaperFit = "fill";
 
@@ -376,7 +376,7 @@ export const DEFAULT_SCROLLBAR_WIDTH = 17;
 export const TASKBAR_HEIGHT = 30;
 
 export const PACKAGE_DATA = {
-  alias: "CYSY Spark AI 社团",
+  alias: "CYSY Spark AI社团桌面",
   author: {
     email: "",
     name: "CYSY Spark AI Technology Club",
