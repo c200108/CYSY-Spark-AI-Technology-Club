@@ -36,16 +36,16 @@ const extensionIconToIndexIcon: Record<string, string> = {
   emulator: "portal",
   executable: "binary",
   font: "a",
-  "FutureSplash File": "portal",
-  "HTML Document": "layout",
+  "FutureSplash 文件": "portal",
+  "HTML 文档": "layout",
   image: "diskimg",
   jsdos: "compressed",
   marked: "layout",
-  "Media Playlist File": "movie",
+  "媒体播放列表": "movie",
   pdf: "layout",
-  "Picture File": "image2",
+  "图片文件": "image2",
   python: "p",
-  "Shockwave Flash File": "portal",
+  "Flash 文件": "portal",
   tinymce: "layout",
   wapm: "binary",
 };
@@ -117,8 +117,8 @@ export const createDirectoryIndex = (
       <table>
         <tr>
           <th valign="top"><img decoding="async" src="${DIRECTORY_INDEX_ICON_PATH}/blank.gif" alt="[ICO]" /></th>
-          <th><a href="${origin}?C=N;O=${!C || (C === "N" && O === "A") ? "D" : "A"}">Name</a></th><th><a href="${origin}?C=M;O=${C === "M" && O === "A" ? "D" : "A"}">Last modified</a></th>
-          <th><a href="${origin}?C=S;O=${C === "S" && O === "A" ? "D" : "A"}">Size</a></th><th><a href="${origin}?C=D;O=${C === "D" && O === "A" ? "D" : "A"}">Description</a></th>
+          <th><a href="${origin}?C=N;O=${!C || (C === "N" && O === "A") ? "D" : "A"}">名称</a></th><th><a href="${origin}?C=M;O=${C === "M" && O === "A" ? "D" : "A"}">上次修改时间</a></th>
+          <th><a href="${origin}?C=S;O=${C === "S" && O === "A" ? "D" : "A"}">大小</a></th><th><a href="${origin}?C=D;O=${C === "D" && O === "A" ? "D" : "A"}">Description</a></th>
         </tr>
         <tr>
           <th colspan="5"><hr /></th>

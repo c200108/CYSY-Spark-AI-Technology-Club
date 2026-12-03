@@ -34,7 +34,7 @@ const ColumnRow: FC<{
     return {
       date: getDateModified(path, fullStats, formats.dateModified),
       size: isDirectory ? "" : getFormattedSize(fullStats.size, true),
-      type: isDirectory ? "File folder" : getFileType(getExtension(path)),
+      type: isDirectory ? "文件夹" : getFileType(getExtension(path)),
     };
   };
   const [columnData, setColumnData] = useState<ColumnDataProps>();

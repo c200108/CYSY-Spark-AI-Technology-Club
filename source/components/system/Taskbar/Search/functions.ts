@@ -120,5 +120,5 @@ export const fileType = (
       : isYTUrl
         ? "YouTube Video"
         : stats?.isDirectory() || !extension
-          ? "File folder"
+          ? "文件夹"
           : getFileType(extension);

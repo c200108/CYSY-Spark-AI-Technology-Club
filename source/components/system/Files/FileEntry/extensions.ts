@@ -12,63 +12,63 @@ const types = {
   Application: {
     icon: "executable",
     process: ["BoxedWine", "JSDOS"],
-    type: "Application",
+    type: "应用程序",
   },
   AudioPlaylist: {
     icon: "audio",
     process: ["Webamp"],
-    type: "Audio Playlist File",
+    type: "音频播放列表",
   },
   ChessGame: {
     icon: "chess",
     process: ["Chess", ...TEXT_EDITORS],
-    type: "Portable Game Notation File",
+    type: "国际象棋棋谱文件",
   },
   DiscImage: {
     icon: "image",
     process: ["V86"],
-    type: "Disc Image File",
+    type: "光盘映像文件",
   },
   Emulator: {
     icon: "emulator",
     process: ["Emulator"],
-    type: "Game ROM File",
+    type: "游戏 ROM 文件",
   },
   Font: {
     icon: "font",
     process: ["OpenType"],
-    type: "Font File",
+    type: "字体文件",
   },
   FutureSplash: {
     process: ["Ruffle"],
-    type: "FutureSplash File",
+    type: "FutureSplash 文件",
   },
   GraphicsEditor: {
     process: ["Photos", "Paint"],
-    type: "Picture File",
+    type: "图片文件",
   },
   HtmlDocument: {
     process: ["Browser", ...TEXT_EDITORS],
-    type: "HTML Document",
+    type: "HTML 文档",
   },
   JsdosBundle: {
     icon: "jsdos",
     process: ["JSDOS", "FileExplorer"],
-    type: "JSDOS Bundle",
+    type: "DOS 程序包",
   },
   Markdown: {
     icon: "marked",
     process: ["Marked", ...TEXT_EDITORS],
-    type: "Markdown File",
+    type: "Markdown 文件",
   },
   MediaPlaylist: {
     process: ["VideoPlayer"],
-    type: "Media Playlist File",
+    type: "媒体播放列表",
   },
   MountableDiscImage: {
     icon: "image",
     process: ["FileExplorer", "V86"],
-    type: "Disc Image File",
+    type: "光盘映像文件",
   },
   Music: {
     icon: "audio",
@@ -77,25 +77,25 @@ const types = {
   PdfDocument: {
     icon: "pdf",
     process: ["PDF"],
-    type: "PDF Document",
+    type: "PDF 文档",
   },
   PythonFile: {
     command: "py",
     icon: "python",
     process: ["Terminal", ...TEXT_EDITORS],
-    type: "Python File",
+    type: "Python 文件",
   },
   ScreenSaver: {
     process: ["ScreenSaver"],
-    type: "Screen Saver",
+    type: "屏幕保护程序",
   },
   ShockwaveFlash: {
     process: ["Ruffle"],
-    type: "Shockwave Flash File",
+    type: "Flash 文件",
   },
   SvgFile: {
     process: ["Photos", ...TEXT_EDITORS],
-    type: "Scalable Vector Graphics File",
+    type: "SVG 矢量图",
   },
   Tic80: {
     process: ["Tic80"],
@@ -105,22 +105,22 @@ const types = {
     command: "wapm",
     icon: "wapm",
     process: ["Terminal"],
-    type: "WebAssembly Module File",
+    type: "WebAssembly 模块",
   },
   WinampSkin: {
     icon: "audio",
     process: ["Webamp", "FileExplorer"],
-    type: "Winamp Skin File",
+    type: "Winamp 皮肤文件",
   },
   WysiwygHtmlDocument: {
     icon: "tinymce",
     process: ["TinyMCE", ...TEXT_EDITORS],
-    type: "WYSIWYG HTML File",
+    type: "所见即所得 HTML 文件",
   },
   ZipFile: {
     icon: "compressed",
     process: ["FileExplorer", "BoxedWine", "JSDOS"],
-    type: "Compressed (zipped) Folder",
+    type: "压缩(zip)文件夹",
   },
 };
 

@@ -937,12 +937,12 @@ export const getFileType = (extension: string): string => {
 
   switch (ext) {
     case ".URL":
-      return "Shortcut";
+      return "快捷方式";
     case ".TXT":
-      return "Text Document";
+      return "文本文档";
     case ".RTF":
     case ".WHTML":
-      return "Rich Text Document";
+      return "富文本文档";
     default:
       return extensions[extension]?.type || `${ext.replace(".", "")} File`;
   }

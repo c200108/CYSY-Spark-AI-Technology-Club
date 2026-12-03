@@ -30,7 +30,7 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
   const { updateFolder, writeFile } = useFileSystemActions();
   const { prependFileToTitle } = useTitle(id);
   const [language, setLanguage] = useState("");
-  const [position, setPosition] = useState("Ln 1, Col 1");
+  const [position, setPosition] = useState("第 1 行，第 1 列");
   const [lineCount, setLineCount] = useState(1);
   const [notifications, setNotifications] = useState<
     {
@@ -69,8 +69,8 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
         : "";
 
       setPosition(
-        `Ln ${positionLineNumber}, Col ${positionColumn}${
-          selectedText ? ` (${selectedText.length} selected)` : ""
+        `第 ${positionLineNumber} 行，第 ${positionColumn} 列${
+          selectedText ? ` （已选 ${selectedText.length} 个字符）` : ""
         }`
       );
     };
@@ -106,7 +106,7 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
       {editor && (
         <>
           <ol className="status">
-            <li>Lines {lineCount}</li>
+            <li>共 {lineCount} 行</li>
           </ol>
           <ol className="status">
             <li className="clickable save">
@@ -136,7 +136,7 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
                         await prettyPrint(language, editor.getValue())
                       );
 
-                      addNotification("Formatted successfully", "info");
+                      addNotification("格式化成功", "info");
                     } catch (error) {
                       const { cause, loc, message } = error as PrettierError;
 
@@ -148,7 +148,7 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
                       );
                     }
                   }}
-                  {...label(`Pretty print ${basename(url)}`)}
+                  {...label(`格式化 ${basename(url)}`)}
                 >
                   {"{ }"}
                 </Button>
@@ -170,7 +170,7 @@ const StatusBar: FC<ComponentProcessProps> = ({ id }) => {
                       // Ignore focus issues
                     }
                   }}
-                  title="Go to Line/Column"
+                  title="转到行/列"
                 >
                   {position}
                 </Button>

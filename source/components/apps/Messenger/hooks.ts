@@ -154,7 +154,9 @@ export const useNostrContacts = (
   const { blockedKeys, seenEventIds } = useHistoryContext();
   const globalKeys = [
     ...new Set(
-      [PACKAGE_DATA.author.npub, ...Object.values(wellKnownNames)].map(
+      [PACKAGE_DATA.author.npub, ...Object.values(wellKnownNames)]
+        .filter(Boolean)
+        .map(
         decodePublicKey
       )
     ),

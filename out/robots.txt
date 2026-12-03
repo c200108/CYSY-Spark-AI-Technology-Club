@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dustinbrett.com/sitemap.xml
+Sitemap: https://club.ru6.top/sitemap.xml

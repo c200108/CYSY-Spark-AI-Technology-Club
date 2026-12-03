@@ -1,4 +1,5 @@
 export const config = {
+  "vs/nls": { availableLanguages: { "*": "zh-cn" } },
   paths: {
     vs: "/Program Files/MonacoEditor/vs",
   },

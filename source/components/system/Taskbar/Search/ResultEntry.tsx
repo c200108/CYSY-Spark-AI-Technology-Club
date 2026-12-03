@@ -202,7 +202,7 @@ const ResultEntry: FC<ResultEntryProps> = ({
           onClick={() => setActiveItem(url)}
           type="button"
           {...label(
-            "See more information",
+            "查看更多信息",
             `See more information about ${baseName}`
           )}
         >

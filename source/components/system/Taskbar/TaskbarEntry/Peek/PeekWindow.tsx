@@ -142,7 +142,7 @@ const PeekWindow: FC<PeekWindowProps> = ({ id, onHide }) => {
       <Button
         className="close"
         onClick={onCloseClick}
-        {...label("Close")}
+        {...label("关闭")}
         {...FOCUSABLE_ELEMENT}
       >
         <CloseIcon />
@@ -155,7 +155,7 @@ const PeekWindow: FC<PeekWindowProps> = ({ id, onHide }) => {
                 haltEvent(event);
                 play?.();
               }}
-              {...label("Play")}
+              {...label("播放")}
               {...FOCUSABLE_ELEMENT}
             >
               <Play />
@@ -167,7 +167,7 @@ const PeekWindow: FC<PeekWindowProps> = ({ id, onHide }) => {
                 haltEvent(event);
                 pause?.();
               }}
-              {...label("Pause")}
+              {...label("暂停")}
               {...FOCUSABLE_ELEMENT}
             >
               <Pause />

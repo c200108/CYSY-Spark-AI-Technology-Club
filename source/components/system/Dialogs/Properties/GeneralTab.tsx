@@ -202,9 +202,9 @@ const GeneralTab: FC<TabProps> = ({
               <th scope="row">{isDirectory ? "Type:" : "Type of file:"}</th>
               <td>
                 {isDirectory
-                  ? "File folder"
+                  ? "文件夹"
                   : isShortcut || extType
-                    ? `${isShortcut ? "Shortcut" : extType} (${extension})`
+                    ? `${isShortcut ? "快捷方式" : extType} (${extension})`
                     : "File"}
               </td>
             </tr>
@@ -225,11 +225,11 @@ const GeneralTab: FC<TabProps> = ({
               </tr>
             )}
             <tr>
-              <th scope="row">Location:</th>
+              <th scope="row">位置：</th>
               <td>{dirname(url)}</td>
             </tr>
             <tr>
-              <th scope="row">Size</th>
+              <th scope="row">大小</th>
               <td>
                 {entrySize
                   ? `${getFormattedSize(
@@ -242,7 +242,7 @@ const GeneralTab: FC<TabProps> = ({
             </tr>
             {isDirectory && (
               <tr>
-                <th scope="row">Contains</th>
+                <th scope="row">包含</th>
                 <td>{`${fileCount.toLocaleString()} Files, ${folderCount.toLocaleString()} Folders`}</td>
               </tr>
             )}
@@ -250,12 +250,12 @@ const GeneralTab: FC<TabProps> = ({
               <td className="spacer" colSpan={2} />
             </tr>
             <tr>
-              <th scope="row">Created:</th>
+              <th scope="row">创建时间：</th>
               <td>{dateTimeString(stats?.ctime)}</td>
             </tr>
             {!stats?.isDirectory() && (
               <tr>
-                <th scope="row">Modified:</th>
+                <th scope="row">修改时间：</th>
                 <td>
                   {stats &&
                     dateTimeString(new Date(getModifiedTime(url, stats)))}
@@ -263,7 +263,7 @@ const GeneralTab: FC<TabProps> = ({
               </tr>
             )}
             <tr>
-              <th scope="row">Accessed:</th>
+              <th scope="row">访问时间：</th>
               <td>{dateTimeString(stats?.atime)}</td>
             </tr>
           </tbody>

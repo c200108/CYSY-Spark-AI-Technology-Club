@@ -13,7 +13,7 @@ const useBookmarkMenu = (): ContextMenuCapture => {
             ctrlKey: true,
           })
         ),
-      label: "Open in new window",
+      label: "在新窗口中打开",
     },
   ]);
 };

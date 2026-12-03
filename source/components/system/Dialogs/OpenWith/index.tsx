@@ -155,12 +155,12 @@ const OpenWith: FC<ComponentProcessProps> = ({ id }) => {
       }}
       {...closeOnEscape}
     >
-      <h2>How do you want to open this file?</h2>
+      <h2>你要如何打开这个文件？</h2>
       <div>
         {primaryTitle && primaryIcon && (
           <>
             <h4 aria-level={3} id={primaryLabelId}>
-              Keep using this app
+              始终使用此应用打开
             </h4>
             <StyledOpenWithList aria-labelledby={primaryLabelId}>
               <OpenWithEntry
@@ -173,7 +173,7 @@ const OpenWith: FC<ComponentProcessProps> = ({ id }) => {
               />
             </StyledOpenWithList>
             <h4 aria-level={3} id={otherLabelId}>
-              Other options
+              其他选项
             </h4>
           </>
         )}
@@ -200,7 +200,7 @@ const OpenWith: FC<ComponentProcessProps> = ({ id }) => {
         </StyledOpenWithList>
       </div>
       <nav role="presentation">
-        <Button onClick={() => runApp(selectedPid)}>OK</Button>
+        <Button onClick={() => runApp(selectedPid)}>确定</Button>
       </nav>
     </StyledOpenWith>
   );

@@ -105,7 +105,7 @@ globalThis.addEventListener(
 
       respond({ done: true, id });
     } catch (error) {
-      console.error("Failed to create response.", error);
+      console.error("生成回答失败。", error);
 
       respond({
         done: true,

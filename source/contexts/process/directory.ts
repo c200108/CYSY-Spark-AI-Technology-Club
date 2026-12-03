@@ -30,7 +30,7 @@ const directory: Processes = {
       width: 600,
     },
     icon: "/System/Icons/chromium.webp",
-    title: "Browser",
+    title: "浏览器",
   },
   Chess: {
     backgroundColor: "#312E2B",
@@ -41,7 +41,7 @@ const directory: Processes = {
     },
     icon: "/System/Icons/chess.webp",
     libs: ["/Program Files/Chess/chessboard2.min.css"],
-    title: "Chess",
+    title: "国际象棋",
   },
   ClassiCube: {
     backgroundColor: "#201E20",
@@ -67,7 +67,7 @@ const directory: Processes = {
       "/Program Files/Eruda/eruda-monitor.js",
     ],
     singleton: true,
-    title: "DevTools",
+    title: "开发者工具",
   },
   DXBall: {
     backgroundColor: "#000",
@@ -102,7 +102,7 @@ const directory: Processes = {
       width: 447,
     },
     icon: FOLDER_ICON,
-    title: "File Explorer",
+    title: "文件资源管理器",
   },
   IRC: {
     backgroundColor: "#FFF",
@@ -130,7 +130,7 @@ const directory: Processes = {
       "/Program Files/js-dos/emulators-ui.js",
     ],
     lockAspectRatio: true,
-    title: "js-dos v7",
+    title: "DOS 模拟器",
   },
   Marked: {
     backgroundColor: "#FFF",
@@ -145,7 +145,7 @@ const directory: Processes = {
       "/Program Files/Marked/marked.min.js",
       "/Program Files/Marked/purify.min.js",
     ],
-    title: "Marked",
+    title: "Markdown 查看器",
   },
   Messenger: {
     backgroundColor: "#242526",
@@ -156,7 +156,7 @@ const directory: Processes = {
     },
     icon: "/System/Icons/messenger.webp",
     singleton: true,
-    title: "Messenger",
+    title: "聊天",
   },
   MonacoEditor: {
     backgroundColor: "#1E1E1E",
@@ -172,14 +172,14 @@ const directory: Processes = {
       "/Program Files/MonacoEditor/vs/editor/editor.main.nls.js",
     ],
     icon: "/System/Icons/monaco.webp",
-    title: "Monaco Editor",
+    title: "代码编辑器",
   },
   OpenType: {
     backgroundColor: "#FFF",
     Component: dynamic(() => import("components/apps/OpenType")),
     icon: "/System/Icons/opentype.webp",
     preferProcessIcon: true,
-    title: "OpenType",
+    title: "字体查看器",
   },
   OpenWith: {
     allowResizing: false,
@@ -194,21 +194,21 @@ const directory: Processes = {
     hideTitlebar: true,
     icon: "/System/Icons/unknown.webp",
     isLightBg: true,
-    title: "Open With",
+    title: "打开方式",
   },
   Paint: {
     backgroundColor: "#808080",
     Component: dynamic(() => import("components/apps/Paint")),
     icon: "/System/Icons/paint.webp",
     libs: ["/Program Files/jspaint/index.html"],
-    title: "Paint",
+    title: "画图",
   },
   PDF: {
     backgroundColor: "#525659",
     Component: dynamic(() => import("components/apps/PDF")),
     icon: "/System/Icons/pdf.webp",
     libs: ["/Program Files/PDF.js/pdf.js"],
-    title: "PDF",
+    title: "PDF 阅读器",
   },
   Photos: {
     backgroundColor: "#222",
@@ -219,7 +219,7 @@ const directory: Processes = {
     },
     hideTitlebarIcon: true,
     icon: "/System/Icons/photos.webp",
-    title: "Photos",
+    title: "照片",
   },
   Properties: {
     allowResizing: false,
@@ -234,7 +234,7 @@ const directory: Processes = {
     hideMinimizeButton: true,
     icon: "",
     isLightBg: true,
-    title: "Properties",
+    title: "属性",
   },
   Quake3: {
     backgroundColor: "#000",
@@ -277,7 +277,7 @@ const directory: Processes = {
     },
     isLightBg: true,
     singleton: true,
-    title: "Run",
+    title: "运行",
   },
   ScreenSaver: {
     allowResizing: false,
@@ -287,7 +287,7 @@ const directory: Processes = {
     hideTaskbarEntry: true,
     icon: "/System/Icons/screensaver.webp",
     singleton: true,
-    title: "Screen Saver",
+    title: "屏幕保护程序",
   },
   SpaceCadet: {
     backgroundColor: "#000",
@@ -330,7 +330,7 @@ const directory: Processes = {
       "/Program Files/Xterm.js/local-echo.js",
     ],
     preferProcessIcon: true,
-    title: "Terminal",
+    title: "终端",
   },
   Tic80: {
     backgroundColor: "#1A1C2C",
@@ -356,7 +356,7 @@ const directory: Processes = {
     ],
     icon: "/System/Icons/tinymce.webp",
     libs: ["/Program Files/TinyMCE/tinymce.min.js"],
-    title: "TinyMCE",
+    title: "富文本编辑器",
   },
   Transfer: {
     allowResizing: false,
@@ -384,7 +384,7 @@ const directory: Processes = {
     icon: "/System/Icons/v86.webp",
     libs: ["/Program Files/Virtual x86/libv86.js"],
     preferProcessIcon: true,
-    title: "Virtual x86",
+    title: "x86 虚拟机",
   },
   VideoPlayer: {
     autoSizing: true,
@@ -398,9 +398,10 @@ const directory: Processes = {
     libs: [
       "/Program Files/Video.js/video-js.min.css",
       "/Program Files/Video.js/video.min.js",
+      "/Program Files/Video.js/zh-CN.js",
       "/Program Files/Video.js/Youtube.min.js",
     ],
-    title: "Video Player",
+    title: "视频播放器",
   },
   Vim: {
     allowResizing: false,
@@ -413,7 +414,7 @@ const directory: Processes = {
     icon: "/System/Icons/vim.webp",
     libs: ["/Program Files/Vim.js/vim.js"],
     singleton: true,
-    title: "Vim",
+    title: "Vim 编辑器",
   },
   Webamp: {
     allowResizing: false,
@@ -422,7 +423,7 @@ const directory: Processes = {
     icon: "/System/Icons/webamp.webp",
     libs: ["/Program Files/Webamp/webamp.bundle.min.js"],
     singleton: true,
-    title: "Webamp",
+    title: "音乐播放器",
   },
 };
 

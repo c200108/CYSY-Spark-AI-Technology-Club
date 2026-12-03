@@ -84,7 +84,7 @@ const useTinyMCE = ({
             closeButton: boolean; // V6 Spec
           } = {
             closeButton: true,
-            text: "Successfully saved.",
+            text: "保存成功。",
             timeout: 5000,
             type: "success",
           };

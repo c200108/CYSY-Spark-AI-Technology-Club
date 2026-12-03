@@ -174,14 +174,14 @@ const Photos: FC<ComponentProcessProps> = ({ id }) => {
         <Button
           disabled={!url || scale === maxScale || brokenImage}
           onClick={zoomIn}
-          {...label("Zoom in")}
+          {...label("放大")}
         >
           <ZoomIn />
         </Button>
         <Button
           disabled={!url || scale === minScale || brokenImage}
           onClick={zoomOut}
-          {...label("Zoom out")}
+          {...label("缩小")}
         >
           <ZoomOut />
         </Button>
@@ -219,7 +219,7 @@ const Photos: FC<ComponentProcessProps> = ({ id }) => {
         <Button
           disabled={!url}
           onClick={() => toggleFullscreen(container, "show")}
-          {...label(isFullscreen ? "Exit full-screen" : "Full-screen")}
+          {...label(isFullscreen ? "退出全屏" : "全屏")}
         >
           {isFullscreen ? <ExitFullscreen /> : <Fullscreen />}
         </Button>

@@ -8,7 +8,7 @@ const useAddressBarContextMenu = (address: string): ContextMenuCapture => {
   return contextMenu(() => [
     {
       action: () => writeTextToClipboard(address),
-      label: "Copy address",
+      label: "复制地址",
     },
   ]);
 };
