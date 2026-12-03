@@ -67,3 +67,23 @@ export const Videos: FC = () => (
     <path d="m32 24.125-8-4V24H0V8h24v3.875l8-4v16.25zM22 10H2v12h20V10zm8 1.109-6 3.016v3.75l6 3.016V11.11z" />
   </svg>
 );
+
+export const Fullscreen: FC = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 32 32"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M2 2h10v2H4v8H2V2zm18 0h10v10h-2V4h-8V2zM2 20h2v8h8v2H2V20zm26 0h2v10H20v-2h8v-8z" />
+  </svg>
+);
+
+export const ExitFullscreen: FC = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 32 32"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M10 2h2v10H2v-2h8V2zm10 0h2v8h8v2H20V2zM2 20h10v10h-2v-8H2v-2zm18 0h10v2h-8v8h-2V20z" />
+  </svg>
+);

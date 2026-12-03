@@ -260,6 +260,11 @@ const useSessionContextState = (
           // Ignore failure to read session
         }
 
+        // Only file wallpapers remain; drop presets saved by older versions
+        if (session.wallpaperImage && !session.wallpaperImage.startsWith("/")) {
+          session.wallpaperImage = DEFAULT_WALLPAPER;
+        }
+
         const sessionWallpaperImage =
           session.wallpaperImage || DEFAULT_WALLPAPER;
 
