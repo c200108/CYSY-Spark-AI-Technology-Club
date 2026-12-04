@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七年X班生存指南</title>
+    <style>
+        :root {
+            --bg-color: #FFF9E6; /* 米黄色背景，像笔记本 */
+            --card-bg: #FFFFFF;
+            --border-color: #2D3436;
+            --shadow-color: #2D3436;
+            --color-yellow: #FFEAA7;
+            --color-pink: #FF7675;
+            --color-blue: #74B9FF;
+            --color-green: #55EFC4;
+            --color-purple: #A29BFE;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Microsoft YaHei', sans-serif; /* 搞怪字体 */
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#2D3436 1px, transparent 1px);
+            background-size: 20px 20px; /* 波点背景 */
+            color: var(--border-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* 顶部信息栏 (Widget) */
+        header {
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            border-bottom: 4px solid var(--border-color);
+            background: var(--color-yellow);
+        }
+
+        .widget {
+            background: var(--card-bg);
+            border: 3px solid var(--border-color);
+            box-shadow: 4px 4px 0 var(--shadow-color);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .widget.highlight { background: var(--color-pink); color: white; }
+        .widget.highlight .count { font-size: 20px; margin-left: 5px; }
+
+        /* 主标题 */
+        .title-area {
+            text-align: center;
+            padding: 30px 20px 10px;
+        }
+        .title-area h1 {
+            font-size: 42px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0 var(--color-blue);
+            transform: rotate(-2deg);
+            display: inline-block;
+            background: white;
+            padding: 10px 30px;
+            border: 4px solid var(--border-color);
+            box-shadow: 6px 6px 0 var(--shadow-color);
+        }
+
+        /* 主功能区 */
+        main {
+            flex: 1;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 4px solid var(--border-color);
+            box-shadow: 8px 8px 0 var(--shadow-color);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover { transform: translate(2px, 2px); box-shadow: 6px 6px 0 var(--shadow-color); }
+        .card:active { transform: translate(8px, 8px); box-shadow: 0 0 0 var(--shadow-color); }
+
+        .card-icon { font-size: 50px; margin-bottom: 15px; }
+        .card-title { font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+        .card-desc { font-size: 14px; color: #636E72; line-height: 1.4; }
+
+        /* 卡片专属配色 */
+        .card-roll { background: var(--color-pink); }
+        .card-roll .card-desc { color: white; }
+        .card-group { background: var(--color-blue); }
+        .card-group .card-desc { color: white; }
+        .card-duty { background: var(--color-green); }
+        .card-duty .card-desc { color: var(--border-color); }
+        .card-rank { background: var(--color-purple); }
+        .card-rank .card-desc { color: white; }
+
+        /* 底部音乐控制 */
+        .music-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border: 3px solid var(--border-color);
+            box-shadow: 4px 4px 0 var(--shadow-color);
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            cursor: pointer;
+        }
+        .music-bar:hover { background: var(--color-yellow); }
+        .music-icon { font-size: 24px; animation: spin 4s linear infinite; }
+        .music-bar.paused .music-icon { animation-play-state: paused; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* 模态框 */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(45, 52, 54, 0.8);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 5px solid var(--border-color);
+            box-shadow: 12px 12px 0 var(--shadow-color);
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%; max-width: 600px;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .close-btn {
+            position: absolute; top: 15px; right: 15px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--color-pink); border: 3px solid var(--border-color);
+            font-size: 20px; font-weight: bold; color: white;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 3px 3px 0 var(--shadow-color);
+        }
+        .close-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+        /* 点名显示 */
+        #roll-display {
+            font-size: 72px; font-weight: 900; color: var(--border-color);
+            margin: 20px 0; min-height: 90px;
+            text-shadow: 3px 3px 0 var(--color-yellow);
+        }
+        #roll-quote {
+            font-size: 18px; color: var(--color-pink); font-weight: bold;
+            margin-bottom: 30px; min-height: 26px;
+            background: var(--color-yellow); padding: 10px; border-radius: 10px;
+            border: 2px dashed var(--border-color);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        #roll-quote.show { opacity: 1; }
+
+        .action-btn {
+            background: var(--border-color); color: white; border: none;
+            padding: 15px 50px; font-size: 20px; font-weight: bold; border-radius: 50px;
+            cursor: pointer; box-shadow: 5px 5px 0 var(--color-blue);
+            transition: all 0.1s;
+        }
+        .action-btn:hover { background: #636E72; }
+        .action-btn:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--color-blue); }
+        .action-btn.stop { background: var(--color-pink); box-shadow: 5px 5px 0 #D63031; }
+
+        /* 分组结果 */
+        .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 20px; text-align: left; }
+        .group-item { background: var(--color-blue); border: 3px solid var(--border-color); border-radius: 12px; padding: 15px; box-shadow: 4px 4px 0 var(--shadow-color); }
+        .group-item h3 { font-size: 16px; margin-bottom: 10px; border-bottom: 2px solid var(--border-color); padding-bottom: 5px; }
+        .student-tag { display: block; background: white; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; border: 2px solid var(--border-color); text-align: center; }
+
+        /* 积分榜 */
+        .rank-list { list-style: none; text-align: left; margin-top: 20px; max-height: 300px; overflow-y: auto; }
+        .rank-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 2px dashed var(--border-color); font-size: 16px; font-weight: bold; }
+        .rank-item:last-child { border-bottom: none; }
+        .rank-top { background: var(--color-yellow); padding: 5px 10px; border-radius: 8px; border: 2px solid var(--border-color); }
+
+        textarea {
+            width: 100%; height: 120px; border: 3px solid var(--border-color); border-radius: 12px;
+            padding: 15px; font-size: 16px; margin: 20px 0; resize: none; outline: none;
+            font-family: inherit; background: var(--bg-color);
+        }
+
+        .hint { font-size: 12px; color: #636E72; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<!-- 顶部信息栏 -->
+<header>
+    <div class="widget" id="date-widget">📅 加载中...</div>
+    <div class="widget" id="weather-widget">🌤️ 加载中...</div>
+    <div class="widget" id="mood-widget">😎 心情：加载中</div>
+    <div class="widget highlight">🎒 已服刑 <span class="count" id="days-served">0</span> 天</div>
+    <div class="widget highlight">🔓 距离刑满释放 <span class="count" id="days-left">0</span> 天</div>
+</header>
+
+<div class="title-area">
+    <h1>七年X班生存指南</h1>
+</div>
+
+<main>
+    <div class="card card-roll" onclick="openModal('modal-roll')">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">天选之子</div>
+        <div class="card-desc">谁还没听课？抽他起来清醒一下！</div>
+    </div>
+    <div class="card card-group" onclick="openModal('modal-group')">
+        <div class="card-icon">🧩</div>
+        <div class="card-title">随机组队</div>
+        <div class="card-desc">拆散小团体，强制社交时间到！</div>
+    </div>
+    <div class="card card-duty" onclick="openModal('modal-duty')">
+        <div class="card-icon">🧹</div>
+        <div class="card-title">苦力安排</div>
+        <div class="card-desc">今天谁扫地？谁擦黑板？命运决定！</div>
+    </div>
+    <div class="card card-rank" onclick="openModal('modal-rank')">
+        <div class="card-icon">👑</div>
+        <div class="card-title">班级大佬榜</div>
+        <div class="card-desc">看看谁是积分最高的卷王！</div>
+    </div>
+</main>
+
+<!-- 音乐控制 -->
+<div class="music-bar paused" id="music-btn" onclick="toggleMusic()">
+    <div class="music-icon">🎵</div>
+    <span id="music-text">播放BGM</span>
+</div>
+<!-- 背景音乐 (使用一个稳定的轻快BGM链接) -->
+<audio id="bgm" loop>
+    <source src="https://cdn.jsdelivr.net/gh/huangxx/huangxx.github.io@master/assets/music/summer.mp3" type="audio/mpeg">
+    您的浏览器不支持 audio 元素。
+</audio>
+
+<!-- 1. 随机抽选 -->
+<div id="modal-roll" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('modal-roll')">&times;</button>
+        <h2 style="font-size: 24px; margin-bottom: 10px;">🎯 命运轮盘</h2>
+        <div id="roll-display">???</div>
+        <div id="roll-quote"></div>
+        <button class="action-btn" id="roll-btn" onclick="toggleRoll()">开始抽选</button>
+        <div class="hint">按空格键或点击按钮控制</div>
+    </div>
+</div>
+
+<!-- 2. 随机分组 -->
+<div id="modal-group" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('modal-group')">&times;</button>
+        <h2 style="font-size: 24px; margin-bottom: 20px;">🧩 强制组队</h2>
+        <div style="margin: 20px 0; font-size: 18px; font-weight: bold;">
+            分成 <input type="number" id="group-num" value="4" min="2" max="10" style="width: 60px; padding: 5px; border: 3px solid var(--border-color); border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold;"> 组
+        </div>
+        <button class="action-btn" onclick="doGroup()">生成冤家组合</button>
+        <div id="group-result" class="groups-grid"></div>
+    </div>
+</div>
+
+<!-- 3. 值日 -->
+<div id="modal-duty" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('modal-duty')">&times;</button>
+        <h2 style="font-size: 24px; margin-bottom: 20px;">🧹 今日苦力</h2>
+        <div id="duty-display" style="font-size: 28px; font-weight: 900; margin: 40px 0; min-height: 40px; color: var(--color-pink);">点击下方按钮安排</div>
+        <button class="action-btn" onclick="nextDuty()">下一批倒霉蛋</button>
+    </div>
+</div>
+
+<!-- 4. 积分 -->
+<div id="modal-rank" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('modal-rank')">&times;</button>
+        <h2 style="font-size: 24px; margin-bottom: 10px;">👑 班级大佬榜</h2>
+        <ul id="rank-list" class="rank-list"></ul>
+        <button class="action-btn" style="margin-top: 20px; font-size: 16px; padding: 10px 30px; background: white; color: var(--border-color); border: 3px solid var(--border-color); box-shadow: 4px 4px 0 var(--shadow-color);" onclick="resetScores()">清零重来</button>
+    </div>
+</div>
+
+<!-- 设置 -->
+<div id="modal-settings" class="modal">
+    <div class="modal-content" style="text-align: left;">
+        <button class="close-btn" onclick="closeModal('modal-settings')">&times;</button>
+        <h2 style="font-size: 24px; margin-bottom: 10px;">⚙️ 花名册</h2>
+        <p style="font-size: 14px; color: #636E72;">用逗号、空格或换行分隔姓名</p>
+        <textarea id="student-input"></textarea>
+        <button class="action-btn" style="width: 100%; font-size: 18px;" onclick="saveStudents()">保存名单</button>
+    </div>
+</div>
+
+<script>
+    // ================= 状态管理 =================
+    let students = [];
+    let scores = {};
+    let dutyIndex = 0;
+    let rollTimer = null;
+    let isRolling = false;
+
+    // ================= 趣味文案库 (初中生互怼风) =================
+    const quotePool = [
+        "哟，这不是咱们班的‘睡神’吗？起来嗨！",
+        "天选打工人，这题非你莫属。",
+        "别看了，说的就是你，那个正在发呆的。",
+        "老师：这道题我讲过。你：阿巴阿巴。",
+        "确认过眼神，是没听课的人。",
+        "你的同桌已经出卖了你，快起来回答问题。",
+        "我看你骨骼惊奇，这题你来解。",
+        "别躲了，我知道你在想什么。",
+        "来，给全班展示一下你的才华（并没有）。",
+        "这道题选C，对吧？（并不）",
+        "醒醒，起来嗨。",
+        "我看你坐得最直，肯定准备好了（并没有）。",
+        "机会留给有准备的人，比如现在的你（并没有）。",
+        "别紧张，答错了也没关系（大概）。",
+        "这道题很难，但我相信你能蒙对。",
+        "我看你眼神清澈，应该没听课，来回答一下。"
+    ];
+
+    // 特效主题
+    const effectThemes = [
+        { emoji: '✨', color: '#FFEAA7' },
+        { emoji: '🎉', color: '#74B9FF' },
+        { emoji: '🌸', color: '#FF7675' },
+        { emoji: '💎', color: '#55EFC4' },
+        { emoji: '🍀', color: '#A29BFE' },
+        { emoji: '🎈', color: '#FDCB6E' }
+    ];
+
+    function nameHash(name) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = (hash << 5) - hash + name.charCodeAt(i);
+            hash |= 0; 
+        }
+        return Math.abs(hash);
+    }
+
+    function getPersonalEffect(name) {
+        const hash = nameHash(name);
+        return {
+            effect: effectThemes[hash % effectThemes.length],
+            quote: quotePool[hash % quotePool.length]
+        };
+    }
+
+    // ================= 顶部 Widget 逻辑 =================
+    function updateWidgets() {
+        const today = new Date();
+        const days = ['日', '一', '二', '三', '四', '五', '六'];
+        
+        // 1. 日期
+        document.getElementById('date-widget').innerText = `📅 ${today.getMonth()+1}月${today.getDate()}日 星期${days[today.getDay()]}`;
+        
+        // 2. 天气 (模拟)
+        const weathers = ['🌤️ 晴转多云', '☀️ 适合摸鱼', '🌧️ 适合睡觉', '⛅ 微风不燥', '🌥️ 阴天快乐'];
+        document.getElementById('weather-widget').innerText = weathers[Math.floor(Math.random() * weathers.length)];
+        
+        // 3. 心情 (模拟)
+        const moods = ['😎 酷', '🤩 激动', '😴 困', '🤯 头大', '😋 饿了', '🥳 开心'];
+        document.getElementById('mood-widget').innerText = `😎 心情：${moods[Math.floor(Math.random() * moods.length)]}`;
+
+        // 4. 开学天数 (假设9月1日开学)
+        let startYear = today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1;
+        const startDate = new Date(startYear, 8, 1);
+        const daysServed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+        document.getElementById('days-served').innerText = daysServed > 0 ? daysServed : 0;
+
+        // 5. 放假天数 (假设寒假1月25日，暑假7月5日)
+        let nextHoliday;
+        const jan25 = new Date(today.getFullYear(), 0, 25);
+        const jul5 = new Date(today.getFullYear(), 6, 5);
+        
+        if (today < jan25) {
+            nextHoliday = jan25;
+        } else if (today < jul5) {
+            nextHoliday = jul5;
+        } else {
+            nextHoliday = new Date(today.getFullYear() + 1, 0, 25);
+        }
+        const daysLeft = Math.ceil((nextHoliday - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('days-left').innerText = daysLeft > 0 ? daysLeft : 0;
+    }
+    updateWidgets();
+
+    // ================= Canvas 粒子系统 =================
+    const canvas = document.createElement('canvas');
+    canvas.id = 'effect-canvas';
+    canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+        constructor(emoji) {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height - canvas.height;
+            this.emoji = emoji;
+            this.size = Math.random() * 20 + 20;
+            this.speedY = Math.random() * 3 + 2;
+            this.speedX = Math.random() * 2 - 1;
+            this.rotation = Math.random() * 360;
+            this.rotationSpeed = Math.random() * 4 - 2;
+            this.oscillation = Math.random() * Math.PI * 2;
+        }
+        update() {
+            this.y += this.speedY;
+            this.oscillation += 0.05;
+            this.x += this.speedX + Math.sin(this.oscillation) * 2;
+            this.rotation += this.rotationSpeed;
+            if (this.y > canvas.height + 50) { this.y = -50; this.x = Math.random() * canvas.width; }
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rotation * Math.PI / 180);
+            ctx.font = `${this.size}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.emoji, 0, 0);
+            ctx.restore();
+        }
+    }
+
+    function startEffectRain(emoji) {
+        stopEffectRain();
+        particles = [];
+        for (let i = 0; i < 80; i++) particles.push(new Particle(emoji));
+        const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            animationId = requestAnimationFrame(animate);
+        };
+        animate();
+        setTimeout(stopEffectRain, 3000);
+    }
+    function stopEffectRain() {
+        if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = [];
+    }
+
+    // ================= 业务逻辑 =================
+    window.onload = () => {
+        const defaultNames = "张三, 李四, 王五, 赵六, 孙七, 周八, 吴九, 郑十, 钱十一, 陈十二";
+        document.getElementById('student-input').value = defaultNames;
+        saveStudents(true);
+    };
+
+    function saveStudents(silent = false) {
+        const input = document.getElementById('student-input').value;
+        students = input.split(/[,，\s\n]+/).filter(n => n.trim() !== '');
+        students.forEach(s => { if (scores[s] === undefined) scores[s] = 0; });
+        dutyIndex = dutyIndex % (students.length || 1);
+        closeModal('modal-settings');
+        if (!silent) alert(`名单已更新，共 ${students.length} 人。`);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); if(id === 'modal-rank') renderRank(); }
+    function closeModal(id) { 
+        document.getElementById(id).classList.remove('active'); 
+        if(id === 'modal-roll') { if (isRolling) toggleRoll(); stopEffectRain(); document.getElementById('roll-quote').classList.remove('show'); }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.getElementById('modal-roll').classList.contains('active')) { e.preventDefault(); toggleRoll(); }
+    });
+
+    function toggleRoll() {
+        const display = document.getElementById('roll-display');
+        const quoteDiv = document.getElementById('roll-quote');
+        const btn = document.getElementById('roll-btn');
+
+        if (students.length === 0) return alert("请先设置名单！");
+
+        if (!isRolling) {
+            isRolling = true;
+            btn.innerText = "停止";
+            btn.classList.add('stop');
+            display.style.opacity = '0.5';
+            quoteDiv.classList.remove('show');
+            stopEffectRain();
+            if (rollTimer) clearInterval(rollTimer);
+            rollTimer = setInterval(() => { display.innerText = students[Math.floor(Math.random() * students.length)]; }, 40);
+        } else {
+            isRolling = false;
+            clearInterval(rollTimer); rollTimer = null;
+            btn.innerText = "开始抽选";
+            btn.classList.remove('stop');
+            display.style.opacity = '1';
+            
+            const finalName = students[Math.floor(Math.random() * students.length)];
+            display.innerText = finalName;
+            const { effect, quote } = getPersonalEffect(finalName);
+            quoteDiv.innerText = quote;
+            quoteDiv.classList.add('show');
+            startEffectRain(effect.emoji);
+            if(scores[finalName] !== undefined) scores[finalName] += 1;
+        }
+    }
+
+    function doGroup() {
+        const num = parseInt(document.getElementById('group-num').value);
+        if (num < 2 || num > students.length) return alert("组数设置不合理！");
+        let shuffled = [...students];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const container = document.getElementById('group-result');
+        container.innerHTML = '';
+        let groups = Array.from({length: num}, () => []);
+        shuffled.forEach((s, i) => groups[i % num].push(s));
+        groups.forEach((g, idx) => {
+            const div = document.createElement('div');
+            div.className = 'group-item';
+            div.innerHTML = `<h3>Group ${idx+1}</h3>` + g.map(name => `<span class="student-tag">${name}</span>`).join('');
+            container.appendChild(div);
+        });
+    }
+
+    function nextDuty() {
+        if (students.length === 0) return;
+        const display = document.getElementById('duty-display');
+        let dutyTeam = [];
+        for(let i=0; i<3; i++) { dutyTeam.push(students[dutyIndex % students.length]); dutyIndex++; }
+        display.innerText = dutyTeam.join('  /  ');
+    }
+
+    function renderRank() {
+        const list = document.getElementById('rank-list');
+        list.innerHTML = '';
+        const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        if (sorted.length === 0) { list.innerHTML = '<li class="rank-item" style="justify-content:center; color:#636E72;">暂无数据</li>'; return; }
+        sorted.forEach(([name, score], idx) => {
+            const li = document.createElement('li');
+            li.className = 'rank-item';
+            const isTop = idx < 3;
+            li.innerHTML = `<span class="${isTop?'rank-top':''}">${idx+1}. ${name}</span> <span>${score} 分</span>`;
+            list.appendChild(li);
+        });
+    }
+
+    function resetScores() {
+        if(confirm("确定要清零所有积分吗？")) { students.forEach(s => scores[s] = 0); renderRank(); }
+    }
+
+    // ================= 音乐控制 =================
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('music-btn');
+    const musicText = document.getElementById('music-text');
+    let isPlaying = false;
+
+    function toggleMusic() {
+        if (isPlaying) {
+            bgm.pause();
+            musicBtn.classList.add('paused');
+            musicText.innerText = "播放BGM";
+        } else {
+            bgm.play().catch(e => console.log("播放失败，请检查链接或浏览器策略", e));
+            musicBtn.classList.remove('paused');
+            musicText.innerText = "暂停BGM";
+        }
+        isPlaying = !isPlaying;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单词配对翻牌</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+
+    /* 页面背景：柔和浅蓝灰，四周留出舒适空白 */
+    body {
+      background: #eef3f9;
+      padding: 24px 16px;
+      min-height: 100vh;
+      color: #334155;
+    }
+
+    /* 主面板：水平居中、宽度适中、白色卡片 + 柔和阴影与圆角 */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      text-align: center;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 8px 28px rgba(100, 130, 180, 0.12);
+      padding: 28px 24px 32px;
+    }
+
+    h1 {
+      color: #2b3a55;
+      margin-bottom: 18px;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+
+    .info {
+      margin-bottom: 12px;
+      font-size: 17px;
+      color: #475569;
+    }
+
+    /* 选择行：下拉框 / 按钮横向居中，窄屏自动换行 */
+    .row {
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 输入框与下拉框：圆角、柔和边框，聚焦时浅蓝描边 */
+    select,
+    input {
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d3dce8;
+      border-radius: 10px;
+      background: #f8fafc;
+      outline: none;
+      color: #334155;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: #7fb3f5;
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.15);
+      background: #fff;
+    }
+
+    /* 主按钮：圆角、悬停轻微上浮并加深颜色 */
+    #restartBtn,
+    #startBtn,
+    #addPlayerBtn {
+      padding: 10px 18px;
+      border: none;
+      color: #fff;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    }
+
+    #restartBtn { background: #5bbf8a; }
+    #startBtn { background: #4f8ef7; }
+    #addPlayerBtn { background: #4f8ef7; }
+
+    #restartBtn:hover,
+    #startBtn:hover,
+    #addPlayerBtn:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(80, 120, 180, 0.22);
+    }
+
+    #restartBtn:active,
+    #startBtn:active,
+    #addPlayerBtn:active { transform: translateY(0); }
+
+    /* 玩家名字输入框窄一点 */
+    #playerInput { width: 140px; }
+
+    /* 牌面网格：默认 4 列，随屏幕变窄自动减少列数 */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .card {
+      height: 104px;
+      perspective: 600px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+    }
+
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      font-size: 15px;
+      backface-visibility: hidden;
+    }
+
+    /* 未翻开的牌：柔和浅蓝，带一点悬停反馈 */
+    .card-front {
+      background: linear-gradient(135deg, #cfe3fb, #bcd6f7);
+      color: #2b6cb0;
+      font-weight: bold;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(120, 155, 205, 0.18);
+    }
+
+    .card:hover .card-inner { transform: translateY(-2px); }
+    .card.flipped:hover .card-inner,
+    .card.matched:hover .card-inner { transform: none; }
+
+    /* 翻开后的牌：白底、柔和边框，文字清晰 */
+    .card-back {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      transform: rotateY(180deg);
+      color: #334155;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(120, 155, 205, 0.14);
+    }
+
+    .card.matched {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 结果提示：做成柔和的圆角标签，绿色表示胜利 */
+    .winTip {
+      margin-top: 18px;
+      font-size: 18px;
+      color: #2f9d6b;
+      font-weight: bold;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eaf7f0;
+      display: inline-block;
+      min-height: 20px;
+    }
+
+    /* 失败提示：柔和红底 */
+    .failTip {
+      color: #d95a5a;
+      background: #fdeeee;
+    }
+
+    /* 倒计时显示，剩余较少时标红提醒 */
+    .timer {
+      margin-top: 12px;
+      font-size: 16px;
+      color: #4f8ef7;
+      font-weight: bold;
+    }
+
+    .timer.low { color: #d95a5a; }
+
+    /* 当前玩家名字显示 */
+    .current-player {
+      margin-top: 12px;
+      font-size: 15px;
+      color: #4f8ef7;
+      font-weight: bold;
+    }
+
+    /* 历史记录区域：浅灰底色块，与主面板区分 */
+    .history {
+      margin-top: 24px;
+      text-align: left;
+      background: #f7f9fc;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    /* 记录标题行：标题 + 清空按钮 */
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 15px;
+      color: #334155;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* 清空记录按钮（浅灰小按钮，带悬停） */
+    #clearBtn {
+      background: #e6ebf1;
+      color: #5a6675;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    #clearBtn:hover {
+      background: #dbe2ea;
+      transform: translateY(-1px);
+    }
+
+    /* 记录列表 */
+    #historyList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* 每条记录：浅色圆角行 */
+    #historyList li {
+      font-size: 13px;
+      color: #5a6675;
+      padding: 9px 10px;
+      border-radius: 10px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+      background: #ffffff;
+      border-bottom: none;
+    }
+
+    /* 平板 / 手机：缩小留白与牌高，减少列数 */
+    @media (max-width: 600px) {
+      body { padding: 14px 10px; }
+      .container { padding: 20px 14px 24px; border-radius: 18px; }
+      h1 { font-size: 22px; }
+      .board { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .card { height: 88px; }
+      .card-front, .card-back { font-size: 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .board { grid-template-columns: repeat(2, 1fr); }
+      .card { height: 80px; }
+    }
+
+    /* ====== 【新增】初始开始页面 ====== */
+
+    /* 通用隐藏类：进入游戏后用于隐藏开始页面 */
+    .hidden { display: none !important; }
+
+    /* 开始页面：全屏铺满、内容居中，柔和浅蓝渐变背景 */
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(160deg, #e9f2ff 0%, #f7fafc 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* 开始页面大标题 */
+    #startScreen h2 {
+      font-size: 32px;
+      color: #2b3a55;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* 开始页面副标题 */
+    #startScreen .sub {
+      color: #64748b;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+
+    /* 「开始游戏」主按钮：大圆角、悬停上浮 */
+    #enterBtn {
+      padding: 14px 40px;
+      font-size: 18px;
+      color: #fff;
+      background: #4f8ef7;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    }
+
+    #enterBtn:hover {
+      filter: brightness(0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(80, 120, 180, 0.25);
+    }
+
+    /* 【新增】空白处散落的英文单词装饰：柔和浅蓝、不拦截点击 */
+    .deco-word {
+      position: absolute;
+      color: #9ec6f7;
+      font-weight: bold;
+      opacity: 0.55;
+      user-select: none;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      #startScreen h2 { font-size: 24px; }
+      #startScreen .sub { font-size: 14px; }
+      #enterBtn { padding: 12px 30px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 【新增】初始开始页面：点击「开始游戏」后进入游戏界面 -->
+  <div id="startScreen">
+    <!-- 空白处散落的英文单词装饰（位置/角度/大小用内联样式调整） -->
+    <span class="deco-word" style="top:12%; left:10%; font-size:30px; transform:rotate(-12deg);">apple</span>
+    <span class="deco-word" style="top:20%; right:12%; font-size:26px; transform:rotate(10deg);">book</span>
+    <span class="deco-word" style="top:58%; left:8%;  font-size:24px; transform:rotate(8deg);">cat</span>
+    <span class="deco-word" style="top:66%; right:10%; font-size:28px; transform:rotate(-10deg);">dog</span>
+    <span class="deco-word" style="top:30%; left:16%; font-size:22px; transform:rotate(6deg);">sun</span>
+    <span class="deco-word" style="top:40%; right:18%; font-size:24px; transform:rotate(-8deg);">moon</span>
+    <span class="deco-word" style="bottom:14%; left:20%; font-size:22px; transform:rotate(-6deg);">tree</span>
+    <span class="deco-word" style="bottom:18%; right:22%; font-size:20px; transform:rotate(12deg);">bird</span>
+    <span class="deco-word" style="top:10%; left:44%; font-size:20px; transform:rotate(4deg);">fish</span>
+    <span class="deco-word" style="bottom:24%; left:42%; font-size:18px; transform:rotate(-4deg);">ABC</span>
+
+    <h2>单词配对翻牌</h2>
+    <p class="sub">English ↔ 中文 · 翻翻配对</p>
+    <button id="enterBtn">开始游戏</button>
+  </div>
+
+  <!-- 【修改】游戏主界面：初始隐藏，点击开始游戏后显示；加上 id 供脚本控制 -->
+  <div class="container hidden" id="gameScreen">
+    <h1>单词配对翻牌</h1>
+
+    <!-- 【新增】玩家创建：输入名字 + 创建按钮 -->
+    <div class="row">
+      <input type="text" id="playerInput" placeholder="输入玩家名字">
+      <button id="addPlayerBtn">创建玩家</button>
+    </div>
+
+    <!-- 【新增】当前玩家切换下拉框 -->
+    <div class="row">
+      <select id="playerSelect"></select>
+    </div>
+
+    <!-- 难度选择：下拉框 + 「开始新游戏」按钮 -->
+    <div class="row">
+      <select id="levelSelect">
+        <option value="easy">简单（12 张 · 20 次）</option>
+        <option value="normal" selected>普通（16 张 · 17 次）</option>
+        <option value="hard">较难（18 张 · 15 次）</option>
+        <option value="expert">困难（20 张 · 13 次）</option>
+      </select>
+      <button id="startBtn">开始新游戏</button>
+    </div>
+
+    <!-- 步数上限随难度变化；并显示当前牌数与次数说明 -->
+    <div class="info">
+      步数：<span id="stepCount">0</span>/<span id="maxStepsText">17</span>
+      <span id="levelInfo"></span>
+    </div>
+    <!-- 【新增】60 秒倒计时显示 -->
+    <div class="timer" id="timerText">剩余时间：60 秒</div>
+    <button id="restartBtn">重新开始</button>
+
+    <div class="board" id="board"></div>
+    <div class="winTip" id="winTip"></div>
+
+    <!-- 【新增】当前玩家名字显示 -->
+    <div class="current-player" id="currentPlayerText">当前玩家：—</div>
+
+    <!-- 历史记录区域：标题、清空按钮、记录列表 -->
+    <div class="history">
+      <div class="history-head">
+        <span>当前玩家 · 最近 5 局记录</span>
+        <button id="clearBtn">清空当前玩家记录</button>
+      </div>
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <script>
+    // 单词库：英文 + 中文释义（共 10 对，供不同难度取用）
+    var wordList = [
+      { en: "apple", cn: "苹果" },
+      { en: "book",  cn: "书" },
+      { en: "cat",   cn: "猫" },
+      { en: "dog",   cn: "狗" },
+      { en: "sun",   cn: "太阳" },
+      { en: "moon",  cn: "月亮" },
+      { en: "tree",  cn: "树" },
+      { en: "water", cn: "水" },
+      { en: "bird",  cn: "鸟" },
+      { en: "fish",  cn: "鱼" }
+    ];
+
+    var cards = [];
+    var firstCard = null;
+    var secondCard = null;
+    var lock = false;
+    var steps = 0;
+    var matched = 0;
+
+    // 难度配置表：label 难度名，pairs 对数（牌数 = pairs × 2），maxSteps 可翻次数
+    var LEVELS = {
+      easy:   { label: "简单", pairs: 6,  maxSteps: 20 }, // 简单：12 张牌，20 次
+      normal: { label: "普通", pairs: 8,  maxSteps: 17 }, // 普通：16 张牌，17 次
+      hard:   { label: "较难", pairs: 9,  maxSteps: 15 }, // 较难：18 张牌，15 次
+      expert: { label: "困难", pairs: 10, maxSteps: 13 }  // 困难：20 张牌，13 次
+    };
+
+    // 当前难度相关状态
+    var currentLevelKey;
+    var currentPairs;
+    var maxSteps;
+    var totalPair;
+    var gameOver = false;
+
+    // 【新增】倒计时状态
+    var TOTAL_TIME = 60;        // 每局总秒数
+    var timeLeft = TOTAL_TIME;  // 剩余秒数
+    var timerId = null;         // 计时器编号，null 表示当前没有计时器在运行
+    var timerText = document.getElementById("timerText");
+
+    // 难度下拉框与开始按钮元素
+    var levelSelect = document.getElementById("levelSelect");
+    var startBtn = document.getElementById("startBtn");
+    var stepCount = document.getElementById("stepCount");
+    var maxStepsText = document.getElementById("maxStepsText");
+    var levelInfo = document.getElementById("levelInfo");
+
+    // 【新增】玩家相关元素
+    var playerInput = document.getElementById("playerInput");
+    var addPlayerBtn = document.getElementById("addPlayerBtn");
+    var playerSelect = document.getElementById("playerSelect");
+    var currentPlayerText = document.getElementById("currentPlayerText");
+    var historyList = document.getElementById("historyList");
+    var clearBtn = document.getElementById("clearBtn");
+
+    // 【新增】localStorage 存储键名：保存所有玩家及其历史记录
+    var DB_KEY = "matchGameDB";
+    // 【新增】本地数据库：{ currentPlayer: 名字, players: { 名字: { records: [记录] } } }
+    var db = loadDB();
+
+    // 洗牌（Fisher-Yates）
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    // ========== 【新增】本地数据库读写 ==========
+
+    // 构造一份空白数据库
+    function defaultDB() {
+      return { currentPlayer: null, players: {} };
+    }
+
+    // 从 localStorage 读取数据库；损坏或格式不对时回退为空白库
+    function loadDB() {
+      try {
+        var raw = localStorage.getItem(DB_KEY);
+        if (!raw) return defaultDB();
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.players || typeof parsed.players !== "object") {
+          return defaultDB();
+        }
+        if (typeof parsed.currentPlayer !== "string") parsed.currentPlayer = null;
+        return parsed;
+      } catch (e) {
+        return defaultDB();
+      }
+    }
+
+    // 把数据库写入 localStorage；存储被禁用或失败时不影响本次页面使用
+    function saveDB() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (e) {
+        // 忽略存储异常
+      }
+    }
+
+    // 确保某个玩家在数据库中存在（不存在就新建空记录数组）
+    function ensurePlayer(name) {
+      if (!db.players[name]) db.players[name] = { records: [] };
+    }
+
+    // 获取指定玩家的记录数组
+    function getRecords(name) {
+      ensurePlayer(name);
+      return db.players[name].records;
+    }
+
+    // 创建（或切换到）玩家：已存在则直接切换，不存在则新建
+    function addPlayer(name) {
+      ensurePlayer(name);
+      db.currentPlayer = name;
+      saveDB();
+      refreshPlayerSelect();
+    }
+
+    // 切换当前玩家，并刷新记录显示
+    function switchPlayer(name) {
+      if (!db.players[name]) return;
+      db.currentPlayer = name;
+      saveDB();
+      renderHistory();
+    }
+
+    // 刷新玩家下拉框选项，并选中当前玩家
+    function refreshPlayerSelect() {
+      playerSelect.innerHTML = "";
+      Object.keys(db.players).forEach(function (n) {
+        var opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        if (n === db.currentPlayer) opt.selected = true;
+        playerSelect.appendChild(opt);
+      });
+    }
+
+    // 把时间格式化为 "YYYY-MM-DD HH:mm:ss"
+    function formatTime(d) {
+      function pad(n) {
+        return n < 10 ? "0" + n : "" + n;
+      }
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+        " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    // 一局结束后为【当前玩家】新增一条记录：步数、是否成功、结束时间、难度
+    // 参数 win：true 表示成功（全部消除），false 表示失败（次数用完）
+    function addRecord(win) {
+      if (!db.currentPlayer) return; // 没有当前玩家则不记录
+      ensurePlayer(db.currentPlayer);
+
+      var record = {
+        steps: steps,   // 本局翻的次数
+        win: win,       // 是否成功
+        time: formatTime(new Date()), // 结束时间
+        level: (LEVELS[currentLevelKey] || {}).label || "" // 本局难度
+      };
+      var records = getRecords(db.currentPlayer);
+      records.unshift(record); // 最新记录插到最前面
+      db.players[db.currentPlayer].records = records.slice(0, 5); // 只保留最近 5 局
+      saveDB();
+      renderHistory();
+    }
+
+    // 渲染【当前玩家】的历史记录，最新的排在最上面
+    function renderHistory() {
+      historyList.innerHTML = "";
+
+      // 更新当前玩家名字显示
+      currentPlayerText.textContent = db.currentPlayer ? "当前玩家：" + db.currentPlayer : "当前玩家：—";
+
+      if (!db.currentPlayer) {
+        var noPlayerLi = document.createElement("li");
+        noPlayerLi.textContent = "请先创建玩家";
+        historyList.appendChild(noPlayerLi);
+        return;
+      }
+
+      var records = getRecords(db.currentPlayer);
+      if (records.length === 0) {
+        var emptyLi = document.createElement("li");
+        emptyLi.textContent = "暂无记录";
+        historyList.appendChild(emptyLi);
+        return;
+      }
+
+      records.slice(0, 5).forEach(function (r) {
+        var li = document.createElement("li");
+        var resultText = r.win ? "成功" : "失败";
+        var levelText = r.level ? "难度：" + r.level + "｜" : "";
+        li.textContent = r.time + "｜" + levelText + "步数：" + r.steps + "｜" + resultText;
+        historyList.appendChild(li);
+      });
+    }
+
+    // ========== 【新增】60 秒倒计时 ==========
+
+    // 停止当前计时器（如果正在运行），并清空计时器编号
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId); // 先清掉旧计时器，避免多个计时器同时运行
+        timerId = null;
+      }
+    }
+
+    // 把剩余秒数刷新到页面上；剩余 10 秒及以内标红提醒
+    function renderTimer() {
+      timerText.textContent = "剩余时间：" + timeLeft + " 秒";
+      if (timeLeft <= 10) {
+        timerText.classList.add("low");
+      } else {
+        timerText.classList.remove("low");
+      }
+    }
+
+    // 开始一局倒计时：先停掉旧计时器，再从 60 秒重新计时
+    function startTimer() {
+      stopTimer();              // 防止重复点击产生多个并行计时器
+      timeLeft = TOTAL_TIME;
+      renderTimer();
+      timerId = setInterval(function () {
+        timeLeft--;
+        renderTimer();
+        if (timeLeft <= 0) {
+          timeUp(); // 时间到，自动结束本局
+        }
+      }, 1000);
+    }
+
+    // 重置倒计时：停止计时器并把显示恢复为 60 秒（不自动开始）
+    function resetTimer() {
+      stopTimer();
+      timeLeft = TOTAL_TIME;
+      renderTimer();
+    }
+
+    // 【新增】时间到：自动结束本局，公布答案（翻开未消除的牌），锁定不可再翻
+    function timeUp() {
+      stopTimer();
+      if (gameOver) return; // 本局已结束则不重复处理
+
+      gameOver = true;
+      lock = true;
+      var tip = document.getElementById("winTip");
+      tip.className = "winTip failTip";
+      tip.textContent = "时间到！游戏失败！";
+      var rest = document.querySelectorAll(".card:not(.matched)");
+      rest.forEach(function (c) {
+        c.classList.add("flipped"); // 翻开剩余牌，展示英文与中文释义
+      });
+      addRecord(false); // 记录本局：失败（超时）
+    }
+
+    // 初始化游戏：可传入难度键名；不传则沿用当前难度（用于「重新开始」）
+    function initGame(levelKey) {
+      currentLevelKey = levelKey || currentLevelKey || "normal";
+      var level = LEVELS[currentLevelKey] || LEVELS.normal;
+
+      currentPairs = level.pairs;
+      maxSteps = level.maxSteps;
+      totalPair = currentPairs;
+
+      steps = 0;
+      matched = 0;
+      firstCard = null;
+      secondCard = null;
+      lock = false;
+      gameOver = false; // 重置结束标记
+      resetTimer();     // 【新增】开局先把倒计时重置为 60 秒（真正启动由 startTimer 完成）
+      stepCount.textContent = steps;
+      maxStepsText.textContent = maxSteps;
+
+      // 更新提示文字：当前牌数与可翻次数
+      levelInfo.textContent = "（" + (currentPairs * 2) + " 张牌 · 最多 " + maxSteps + " 次）";
+
+      var tip = document.getElementById("winTip");
+      tip.textContent = "";
+      tip.className = "winTip"; // 清空时恢复默认绿色样式
+
+      // 按当前难度取前 N 对单词，生成英文牌与中文牌
+      var temp = [];
+      wordList.slice(0, currentPairs).forEach(function (item) {
+        temp.push({ key: item.en, text: item.en }); // 英文牌
+        temp.push({ key: item.en, text: item.cn }); // 中文牌
+      });
+      cards = shuffle(temp);
+      renderBoard();
+    }
+
+    // 渲染卡片
+    function renderBoard() {
+      var board = document.getElementById("board");
+      board.innerHTML = "";
+      cards.forEach(function (cardData) {
+        var div = document.createElement("div");
+        div.className = "card";
+        div.dataset.key = cardData.key;
+        div.innerHTML =
+          '<div class="card-inner">' +
+            '<div class="card-front">?</div>' +
+            '<div class="card-back">' + cardData.text + '</div>' +
+          '</div>';
+        div.addEventListener("click", onCardClick);
+        board.appendChild(div);
+      });
+    }
+
+    // 每回合结束后判断胜负：全部消除则胜利；次数用完仍未消除则失败
+    function checkEnd() {
+      var tip = document.getElementById("winTip");
+
+      if (matched === totalPair) {
+        // 次数以内全部消除：胜利
+        gameOver = true;
+        tip.className = "winTip";
+        tip.textContent = "🎉 全部配对完成，一共用了 " + steps + " 步！";
+        addRecord(true); // 记录本局：成功
+        resetTimer();    // 【新增】胜利后停止并重置倒计时
+      } else if (steps >= maxSteps) {
+        // 次数用完仍未全部消除：失败，公布答案（翻开所有未消除的牌）
+        gameOver = true;
+        lock = true;
+        tip.className = "winTip failTip";
+        tip.textContent = "很遗憾，" + maxSteps + " 次机会用完了，游戏失败！";
+        var rest = document.querySelectorAll(".card:not(.matched)");
+        rest.forEach(function (c) {
+          c.classList.add("flipped"); // 翻开剩余牌，展示英文与中文释义
+        });
+        addRecord(false); // 记录本局：失败
+        resetTimer();     // 【新增】次数用完结束本局，停止并重置倒计时
+      }
+    }
+
+    // 卡片点击
+    function onCardClick(e) {
+      var card = e.currentTarget;
+      // 【新增】必须先有当前玩家才能翻牌
+      if (!db.currentPlayer) {
+        document.getElementById("winTip").textContent = "请先创建玩家！";
+        return;
+      }
+      // 游戏结束、锁定中、已翻开或已配对的卡片不再响应
+      if (gameOver || lock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+      card.classList.add("flipped");
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      steps++; // 每翻开两张记一步
+      stepCount.textContent = steps;
+      lock = true;
+
+      if (firstCard.dataset.key === secondCard.dataset.key) {
+        // 配对成功：消除两张
+        setTimeout(function () {
+          firstCard.classList.add("matched");
+          secondCard.classList.add("matched");
+          matched++;
+          firstCard = null;
+          secondCard = null;
+          lock = false;
+          checkEnd(); // 本回合结束后判断胜负
+        }, 400);
+      } else {
+        // 配对失败：翻回去
+        setTimeout(function () {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          firstCard = null;
+          secondCard = null;
+          lock = false;
+          checkEnd(); // 本回合结束后判断胜负
+        }, 800);
+      }
+    }
+
+    // 【新增】点击「创建玩家」：读取名字，创建并切换到该玩家
+    addPlayerBtn.addEventListener("click", function () {
+      var name = playerInput.value.trim();
+      if (name === "") {
+        document.getElementById("winTip").textContent = "请输入玩家名字！";
+        return;
+      }
+      addPlayer(name);
+      playerInput.value = "";
+      document.getElementById("winTip").textContent = "已切换到玩家：" + name;
+      renderHistory();
+    });
+
+    // 【新增】下拉框切换玩家
+    playerSelect.addEventListener("change", function () {
+      switchPlayer(playerSelect.value);
+    });
+
+    // 【新增】开始页面：点击「开始游戏」隐藏开始页、显示游戏界面，并启动一局 + 倒计时
+    var startScreen = document.getElementById("startScreen");
+    var gameScreen = document.getElementById("gameScreen");
+    document.getElementById("enterBtn").addEventListener("click", function () {
+      startScreen.classList.add("hidden");   // 隐藏开始页面
+      gameScreen.classList.remove("hidden"); // 显示游戏界面
+      initGame(levelSelect.value);          // 按当前难度初始化一局
+      startTimer();                         // 启动 60 秒倒计时
+    });
+
+    // 点击「开始新游戏」：按下拉框所选难度开局，并启动 60 秒倒计时
+    startBtn.addEventListener("click", function () {
+      initGame(levelSelect.value);
+      startTimer(); // 【新增】开始倒计时
+    });
+
+    // 点击「重新开始」按钮：沿用当前难度重新开局，并重新开始倒计时
+    document.getElementById("restartBtn").addEventListener("click", function () {
+      initGame(currentLevelKey);
+      startTimer(); // 【新增】重新开始倒计时
+    });
+
+    // 【新增】点击「清空当前玩家记录」：只清空当前玩家，其他玩家保留
+    clearBtn.addEventListener("click", function () {
+      if (!db.currentPlayer) {
+        document.getElementById("winTip").textContent = "请先创建玩家！";
+        return;
+      }
+      db.players[db.currentPlayer].records = []; // 仅清空当前玩家记录
+      saveDB();
+      renderHistory();
+      document.getElementById("winTip").textContent = "已清空当前玩家「" + db.currentPlayer + "」的记录";
+    });
+
+    // ========== 页面初始化 ==========
+
+    // 首次访问且没有任何玩家时，自动创建一个默认玩家，方便直接开始
+    if (Object.keys(db.players).length === 0) {
+      addPlayer("玩家1");
+    } else {
+      // 已有玩家：若记录的当前玩家不存在，则回退到第一个玩家
+      if (!db.players[db.currentPlayer]) {
+        db.currentPlayer = Object.keys(db.players)[0];
+        saveDB();
+      }
+      refreshPlayerSelect();
+    }
+
+    initGame(levelSelect.value); // 按下拉框默认难度初始化一局
+    renderHistory();            // 页面打开时渲染当前玩家的历史记录
+  </script>
+</body>
+</html>
