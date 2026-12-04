@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>西尔维娅的秘密</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #1a1410; color: #d4b878;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    overflow-y: auto;
+  }
+
+  #safehouse {
+    width: 760px; padding: 40px 50px; margin: 40px 0;
+    background: radial-gradient(ellipse at top, #3a2a1c 0%, #1a1410 80%);
+    border: 2px solid #8a6a38; border-radius: 6px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.5);
+  }
+  #safehouse h1 {
+    text-align: center; font-size: 38px; color: #e8c878;
+    letter-spacing: 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); margin-bottom: 6px;
+  }
+  .subtitle { text-align: center; font-style: italic; color: #8a6a38; margin-bottom: 30px; font-size: 14px; letter-spacing: 2px; }
+  .divider { height: 1px; background: linear-gradient(to right, transparent, #8a6a38, transparent); margin: 20px 0; }
+  .panel { background: rgba(0,0,0,0.3); border: 1px solid #5a4028; padding: 16px 20px; margin-bottom: 16px; border-radius: 3px; }
+  .panel h3 { color: #c9a857; font-size: 15px; margin-bottom: 10px; letter-spacing: 2px; }
+  .stat { display: inline-block; margin-right: 30px; font-size: 16px; }
+  .stat span { color: #e8c878; font-weight: bold; }
+  .weapons { display: flex; gap: 12px; }
+  .weapon {
+    flex: 1; padding: 12px; background: #2a1e14; border: 1px solid #5a4028;
+    text-align: center; cursor: pointer; transition: all 0.2s; font-size: 14px; border-radius: 2px;
+  }
+  .weapon small { display: block; color: #8a6a38; margin-top: 4px; font-size: 11px; }
+  .weapon.selected { border-color: #c9a857; background: #3a2a1c; color: #e8c878; box-shadow: 0 0 10px rgba(201,168,87,0.3); }
+  .weapon.locked { opacity: 0.45; cursor: not-allowed; }
+  .weapon:not(.locked):hover { border-color: #c9a857; }
+  #clueList { list-style: none; font-size: 14px; min-height: 24px; }
+  #clueList li { padding: 4px 0; color: #d4b878; border-bottom: 1px dashed #3a2a1c; }
+  #clueList li::before { content: "❦ "; color: #c9a857; }
+  .empty { color: #6a5038 !important; font-style: italic; }
+  .btn {
+    display: block; width: 100%; padding: 14px;
+    background: linear-gradient(to bottom, #5a3a1c, #3a2410);
+    color: #e8c878; border: 1px solid #c9a857; font-family: inherit;
+    font-size: 17px; letter-spacing: 4px; cursor: pointer; margin-top: 10px;
+    border-radius: 3px; transition: all 0.2s;
+  }
+  .btn:hover { background: linear-gradient(to bottom, #7a4a20, #4a2c14); box-shadow: 0 0 15px rgba(201,168,87,0.4); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.small { width: auto; display: inline-block; padding: 6px 14px; font-size: 12px; letter-spacing: 1px; margin-top: 16px; opacity: 0.6; }
+  .btn.small:hover { opacity: 1; }
+
+  #game { position: relative; display: none; }
+  #canvas { display: block; background: #2a1e14; cursor: none; border: 2px solid #8a6a38; }
+  #hud {
+    position: absolute; top: 12px; left: 12px; display: flex; gap: 16px;
+    color: #e8c878; font-size: 15px; text-shadow: 1px 1px 2px #000;
+    pointer-events: none; background: rgba(0,0,0,0.45);
+    padding: 8px 14px; border: 1px solid #5a4028; border-radius: 3px;
+  }
+  #tips {
+    position: absolute; bottom: 10px; left: 12px;
+    color: #a8895a; font-size: 12px; text-shadow: 1px 1px 2px #000;
+    pointer-events: none; background: rgba(0,0,0,0.35); padding: 5px 10px;
+    border: 1px solid #3a2a1c;
+  }
+  #backBtn, #inboxBtn {
+    position: absolute; right: 12px; background: rgba(0,0,0,0.5);
+    color: #d4b878; border: 1px solid #5a4028; padding: 6px 12px;
+    font-family: inherit; cursor: pointer; font-size: 12px;
+  }
+  #backBtn { top: 12px; }
+  #inboxBtn { top: 40px; }
+  #backBtn:hover, #inboxBtn:hover { border-color: #c9a857; }
+
+  #dialog {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center; cursor: pointer;
+  }
+  #dialogBox {
+    max-width: 520px; padding: 30px 40px; background: #2a1e14;
+    border: 2px solid #c9a857; color: #e8c878; font-size: 16px;
+    line-height: 1.9; text-align: center; white-space: pre-line;
+    box-shadow: 0 0 40px rgba(201,168,87,0.3);
+  }
+  #dialogTitle { font-size: 18px; color: #f0d898; letter-spacing: 3px; margin-bottom: 14px; }
+  #dialogBox .hint { margin-top: 20px; font-size: 12px; color: #8a6a38; font-style: italic; }
+  .inbox-item {
+    padding: 6px 10px; margin: 4px 0; background: rgba(0,0,0,0.3);
+    border: 1px solid #5a4028; text-align: left; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .inbox-item:hover { background: rgba(201,168,87,0.15); border-color: #c9a857; }
+</style>
+</head>
+<body>
+
+<div id="safehouse">
+  <h1>西尔维娅的秘密</h1>
+  <div class="subtitle">— The Secret of Sylvia · 维多利亚古典庄园 —</div>
+  <div class="divider"></div>
+
+  <div class="panel">
+    <div class="stat">💰 金币：<span id="coins">0</span></div>
+    <div class="stat">🗝 当前进度：第 <span id="unlocked">1</span> 关</div>
+  </div>
+
+  <div class="panel">
+    <h3>武 器 库</h3>
+    <div class="weapons">
+      <div class="weapon selected" data-w="flintlock">
+        燧发手枪<br><small>单发 · 膛内1＋备弹5 · 装填2.4秒</small>
+      </div>
+      <div class="weapon locked" data-w="rifle">来福枪<br><small>未解锁</small></div>
+      <div class="weapon locked" data-w="derringer">德林加<br><small>未解锁</small></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>已收集线索</h3>
+    <ul id="clueList"></ul>
+  </div>
+
+  <button class="btn" id="startBtn">继续调查</button>
+  <button class="btn small" id="resetBtn">重置存档</button>
+</div>
+
+<div id="game">
+  <canvas id="canvas" width="800" height="600"></canvas>
+  <div id="hud">
+    <div>❤ <span id="hp">100</span></div>
+    <div>🔫 膛内 <span id="ammo">1</span> · 备弹 <span id="reserve">5</span></div>
+    <div id="reloadState">就绪</div>
+    <div>💰 <span id="coinsHud">0</span></div>
+    <div>📜 <span id="clueHud">0</span>/2</div>
+  </div>
+  <div id="tips">WASD 移动 · 鼠标瞄准 · 左键击发 · R 装填 · 走上信匣查看信件 · 右下拱门撤离</div>
+  <button id="backBtn">返回小屋（放弃本局）</button>
+  <button id="inboxBtn">📜 查看信纸</button>
+  <div id="dialog">
+    <div id="dialogBox">
+      <div id="dialogTitle"></div>
+      <div id="dialogText"></div>
+      <div class="hint">— 点击任意处继续 —</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'sylvia_secret_save_v3';
+const defaultSave = { coins: 0, currentLevel: 1, clues: [], currentWeapon: 'flintlock', ammo: 6 };
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    return s ? { ...defaultSave, ...s } : { ...defaultSave };
+  } catch (e) { return { ...defaultSave }; }
+}
+function writeSave() { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+let save = loadSave();
+
+const CLUE_NAMES = {
+  sylvia_note_1: '西尔维娅的手记·第一页：石墙后的呼唤',
+  parchment_1: '羊皮信：子夜玫瑰之下的第三块石板',
+  gardener_letter: '园丁的密信：蔷薇之下的秘密',
+  father_diary: '父亲的日记：家族的诅咒',
+  final_truth: '真相之书：西尔维娅的去向'
+};
+
+function refreshSafehouse() {
+  document.getElementById('coins').innerText = save.coins;
+  document.getElementById('unlocked').innerText = save.currentLevel;
+  const ul = document.getElementById('clueList');
+  ul.innerHTML = '';
+  if (!save.clues || save.clues.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty'; li.innerText = '尚未发现任何线索……';
+    ul.appendChild(li);
+  } else {
+    save.clues.forEach(c => {
+      const li = document.createElement('li');
+      li.innerText = CLUE_NAMES[c] || c;
+      ul.appendChild(li);
+    });
+  }
+  document.querySelectorAll('.weapon').forEach(w => {
+    w.classList.toggle('selected', w.dataset.w === save.currentWeapon && !w.classList.contains('locked'));
+  });
+  
+  const btn = document.getElementById('startBtn');
+  if (save.currentLevel === 1) btn.innerText = '开始调查：蔷薇回廊';
+  else if (save.currentLevel === 2) btn.innerText = '继续调查：蔷薇回廊（深入）';
+  else if (save.currentLevel === 3) btn.innerText = '最终调查：蔷薇回廊（真相）';
+  else {
+    btn.innerText = '调查已完成';
+    btn.disabled = true;
+  }
+}
+
+document.querySelectorAll('.weapon').forEach(w => {
+  w.addEventListener('click', () => {
+    if (w.classList.contains('locked')) return;
+    save.currentWeapon = w.dataset.w;
+    writeSave(); refreshSafehouse();
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  if (save.currentLevel > 3) return;
+  document.getElementById('safehouse').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  initGame();
+  startLoop();
+  showLevelIntro();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('确定要重置所有存档吗？')) {
+    save = { ...defaultSave, clues: [] };
+    writeSave(); refreshSafehouse();
+  }
+});
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 800, H = 600;
+
+const STATE = { PLAYING: 0, DIALOG: 1 };
+let state = STATE.PLAYING;
+
+const FLINTLOCK = { chamberSize: 1, reloadTime: 2.4, damage: 30, bulletSpeed: 640 };
+
+const MAP = {
+  walls: [
+    { x: 0, y: 0, w: W, h: 22 }, { x: 0, y: H - 22, w: W, h: 22 },
+    { x: 0, y: 0, w: 22, h: H }, { x: W - 22, y: 0, w: 22, h: H },
+    { x: 280, y: 140, w: 130, h: 22 }, { x: 400, y: 280, w: 22, h: 160 },
+    { x: 140, y: 320, w: 110, h: 22 }, { x: 560, y: 420, w: 22, h: 120 }
+  ],
+  pillars: [
+    { x: 200, y: 200, r: 26 }, { x: 600, y: 200, r: 26 },
+    { x: 200, y: 440, r: 26 }, { x: 620, y: 340, r: 26 }
+  ],
+  playerSpawn: { x: 70, y: 540 },
+  guardPath: [
+    { x: 420, y: 100 }, { x: 660, y: 260 },
+    { x: 420, y: 500 }, { x: 180, y: 260 }
+  ],
+  extractPos: { x: 730, y: 530 }
+};
+
+const LEVEL_CLUES = {
+  1: [
+    {
+      id: 'sylvia_note_1', x: 108, y: 118, label: '手记残页',
+      title: '西尔维娅的手记 · 第一页',
+      text: '「1873 年 10 月，蔷薇回廊。\n\n父亲说，这座庄园里没有秘密。\n可昨夜我又听见石墙之后，\n有人一遍遍呼唤我的名字。\n\n园丁不许我靠近回廊尽头，\n他说那里的蔷薇一年只开一次，\n开的时候，最好不要看。\n\n若你读到这页纸——请替我走过去。\n那里有一扇从不为客人打开的门。」\n\n—— 西尔维娅 · 阿什福德\n\n【线索已收集】'
+    },
+    {
+      id: 'parchment_1', x: 710, y: 90, label: '羊皮信',
+      title: '封蜡的羊皮信',
+      text: '你拾起一张泛黄的羊皮信，\n火漆上压着阿什福德家的蔷薇纹章。\n\n信上以花体字写着：\n「子夜时分，玫瑰之下，第三块石板……」\n\n——这是通往庄园秘密的钥匙。\n\n【线索已收集】'
+    }
+  ],
+  2: [
+    {
+      id: 'gardener_letter', x: 108, y: 118, label: '园丁密信',
+      title: '园丁的密信',
+      text: '「致阿什福德老爷：\n\n蔷薇之下的石板已经松动。\n那扇门后的东西，不该重见天日。\n\n小姐昨夜又去了回廊，\n我试图阻止，但她不听。\n她说她必须知道真相。\n\n老爷，您究竟瞒了什么？\n那扇门后，到底是什么？」\n\n—— 老托马斯 · 园丁\n\n【线索已收集】'
+    },
+    {
+      id: 'father_diary', x: 710, y: 90, label: '父亲日记',
+      title: '父亲的日记',
+      text: '「1873 年 9 月 15 日\n\n西尔维娅越来越像她母亲了。\n同样的好奇心，同样的固执。\n\n我必须守住那个秘密。\n那扇门后的东西，会毁了这个家族。\n\n蔷薇一年只开一次，\n就像那个诅咒，一年只醒一次。\n\n愿上帝宽恕我。」\n\n—— 爱德华 · 阿什福德\n\n【线索已收集】'
+    }
+  ],
+  3: [
+    {
+      id: 'final_truth', x: 108, y: 118, label: '真相之书',
+      title: '真相之书',
+      text: '「致发现此书之人：\n\n我是西尔维娅 · 阿什福德。\n如果你读到这些文字，说明我已经不在了。\n\n那扇门后，是我母亲的灵魂。\n她死于难产，但她的怨念从未散去。\n每年蔷薇盛开之夜，她都会呼唤我。\n\n父亲试图用仪式封印她，\n但失败了。\n\n我选择走进那扇门，\n代替母亲承受永恒的孤独。\n\n请告诉父亲，我不怪他。\n只愿这座庄园，再无悲剧。」\n\n—— 西尔维娅\n\n【线索已收集】'
+    },
+    {
+      id: 'parchment_1', x: 710, y: 90, label: '羊皮信',
+      title: '最后的羊皮信',
+      text: '你拾起最后一张羊皮信。\n\n信上只有一句话：\n\n「蔷薇之下，真相永眠。\n  勿扰亡魂，勿扰安宁。」\n\n——这是庄园的最终警告。\n\n【线索已收集】'
+    }
+  ]
+};
+
+const INBOX = { x: 360, y: 380, w: 44, h: 34 };
+
+let player, guards, bullets, clues, extract;
+let keys = {};
+let mouse = { x: W / 2, y: H / 2 };
+let dialogCallback = null;
+let sessionCoins = 0;
+let sessionClues = [];
+let lastT = performance.now();
+let rafId = null;
+let running = false;
+
+let inboxOpen = false;
+let inboxMode = 'list';
+let readingIdx = -1;
+
+// 缓存渐变对象
+let floorGradient = null;
+function getFloorGradient() {
+  if (!floorGradient) {
+    floorGradient = ctx.createRadialGradient(W / 2, H / 2, 110, W / 2, H / 2, 520);
+    floorGradient.addColorStop(0, 'rgba(0,0,0,0)');
+    floorGradient.addColorStop(1, 'rgba(0,0,0,0.6)');
+  }
+  return floorGradient;
+}
+
+function initGame() {
+  const total = Math.max(1, save.ammo | 0);
+  player = {
+    x: MAP.playerSpawn.x, y: MAP.playerSpawn.y,
+    r: 14, speed: 170, hp: 100, maxHp: 100, angle: 0,
+    chamber: FLINTLOCK.chamberSize,
+    reserve: Math.max(0, total - FLINTLOCK.chamberSize),
+    reloading: false, reloadT: 0
+  };
+  
+  guards = [];
+  if (save.currentLevel === 1) {
+    guards.push({
+      x: MAP.guardPath[0].x, y: MAP.guardPath[0].y,
+      r: 15, speed: 85, hp: 60, maxHp: 60,
+      angle: Math.PI / 2, pathIdx: 0, mode: 'patrol',
+      shootCd: 1.2, lostTimer: 0
+    });
+  } else if (save.currentLevel === 2) {
+    guards.push({
+      x: MAP.guardPath[0].x, y: MAP.guardPath[0].y,
+      r: 15, speed: 95, hp: 80, maxHp: 80,
+      angle: Math.PI / 2, pathIdx: 0, mode: 'patrol',
+      shootCd: 1.0, lostTimer: 0
+    });
+    guards.push({
+      x: MAP.guardPath[2].x, y: MAP.guardPath[2].y,
+      r: 15, speed: 90, hp: 80, maxHp: 80,
+      angle: Math.PI, pathIdx: 2, mode: 'patrol',
+      shootCd: 1.0, lostTimer: 0
+    });
+  } else if (save.currentLevel === 3) {
+    guards.push({
+      x: MAP.guardPath[0].x, y: MAP.guardPath[0].y,
+      r: 15, speed: 105, hp: 100, maxHp: 100,
+      angle: Math.PI / 2, pathIdx: 0, mode: 'patrol',
+      shootCd: 0.8, lostTimer: 0
+    });
+    guards.push({
+      x: MAP.guardPath[2].x, y: MAP.guardPath[2].y,
+      r: 15, speed: 100, hp: 100, maxHp: 100,
+      angle: Math.PI, pathIdx: 2, mode: 'patrol',
+      shootCd: 0.8, lostTimer: 0
+    });
+    guards.push({
+      x: MAP.guardPath[1].x, y: MAP.guardPath[1].y,
+      r: 15, speed: 95, hp: 90, maxHp: 90,
+      angle: Math.PI / 4, pathIdx: 1, mode: 'patrol',
+      shootCd: 0.9, lostTimer: 0
+    });
+  }
+  
+  bullets = [];
+  clues = LEVEL_CLUES[save.currentLevel].map(c => ({ ...c, taken: false }));
+  extract = { x: MAP.extractPos.x, y: MAP.extractPos.y, r: 32 };
+  sessionCoins = 0;
+  sessionClues = [];
+  keys = {};
+  inboxOpen = false;
+  inboxMode = 'list';
+  readingIdx = -1;
+  state = STATE.DIALOG;
+  hideDialog();
+  updateHud();
+}
+
+function showLevelIntro() {
+  let title = '', text = '';
+  if (save.currentLevel === 1) {
+    title = '第一关：蔷薇回廊';
+    text = '1873 年深秋，阿什福德庄园。\n\n大小姐西尔维娅失踪已逾半月。\n庄园主爱德华 · 阿什福德悬赏千金，\n却无人敢踏入蔷薇回廊半步。\n\n你是一名私家侦探，受雇前来调查。\n据说西尔维娅最后出现的地方，\n就是这座被蔷薇缠绕的回廊。\n\n小心巡逻的守卫，收集散落的信纸，\n从右下角的拱门撤离。';
+  } else if (save.currentLevel === 2) {
+    title = '第二关：深入调查';
+    text = '根据第一关收集的线索，\n你发现庄园隐藏着更深的秘密。\n\n园丁老托马斯似乎知道些什么，\n而庄园主爱德华也在隐瞒真相。\n\n你必须再次踏入蔷薇回廊，\n寻找更多证据。\n\n这次守卫更加警觉，\n你必须更加小心谨慎。';
+  } else if (save.currentLevel === 3) {
+    title = '第三关：真相大白';
+    text = '所有线索都指向同一个地方——\n蔷薇回廊尽头那扇从不打开的门。\n\n西尔维娅究竟去了哪里？\n那扇门后到底藏着什么？\n\n这是你最后一次进入回廊。\n找到真相，结束这一切。\n\n守卫已经疯了，\n他们不惜一切代价阻止你。\n但你必须活下去，揭开谜底。';
+  }
+  showDialog(title, text, () => {
+    state = STATE.PLAYING;
+    lastT = performance.now();
+  });
+}
+
+function circleRect(cx, cy, cr, rx, ry, rw, rh) {
+  const nx = Math.max(rx, Math.min(cx, rx + rw));
+  const ny = Math.max(ry, Math.min(cy, ry + rh));
+  const dx = cx - nx, dy = cy - ny;
+  return dx * dx + dy * dy < cr * cr;
+}
+function pushOutOfRect(e, rx, ry, rw, rh) {
+  const nx = Math.max(rx, Math.min(e.x, rx + rw));
+  const ny = Math.max(ry, Math.min(e.y, ry + rh));
+  const dx = e.x - nx, dy = e.y - ny;
+  const d2 = dx * dx + dy * dy;
+  if (d2 < e.r * e.r) {
+    if (d2 > 0.0001) {
+      const d = Math.sqrt(d2), push = e.r - d;
+      e.x += dx / d * push; e.y += dy / d * push;
+    } else {
+      const dl = e.x - rx, dr = rx + rw - e.x;
+      const dt = e.y - ry, db = ry + rh - e.y;
+      const m = Math.min(dl, dr, dt, db);
+      if (m === dl) e.x = rx - e.r;
+      else if (m === dr) e.x = rx + rw + e.r;
+      else if (m === dt) e.y = ry - e.r;
+      else e.y = ry + rh + e.r;
+    }
+  }
+}
+function pushOutOfCircle(e, cx, cy, cr) {
+  const dx = e.x - cx, dy = e.y - cy;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  const minD = e.r + cr;
+  if (d < minD && d > 0.0001) {
+    const push = minD - d;
+    e.x += dx / d * push; e.y += dy / d * push;
+  }
+}
+function segRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+  if (x1 >= rx && x1 <= rx + rw && y1 >= ry && y1 <= ry + rh) return true;
+  if (x2 >= rx && x2 <= rx + rw && y2 >= ry && y2 <= ry + rh) return true;
+  return segSeg(x1, y1, x2, y2, rx, ry, rx + rw, ry) ||
+         segSeg(x1, y1, x2, y2, rx + rw, ry, rx + rw, ry + rh) ||
+         segSeg(x1, y1, x2, y2, rx + rw, ry + rh, rx, ry + rh) ||
+         segSeg(x1, y1, x2, y2, rx, ry + rh, rx, ry);
+}
+function segSeg(x1, y1, x2, y2, x3, y3, x4, y4) {
+  const d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+  if (d === 0) return false;
+  const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / d;
+  const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / d;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+}
+function segCircle(x1, y1, x2, y2, cx, cy, cr) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const fx = x1 - cx, fy = y1 - cy;
+  const a = dx * dx + dy * dy;
+  if (a === 0) return fx * fx + fy * fy <= cr * cr;
+  const b = 2 * (fx * dx + fy * dy);
+  const c = fx * fx + fy * fy - cr * cr;
+  let disc = b * b - 4 * a * c;
+  if (disc < 0) return false;
+  disc = Math.sqrt(disc);
+  const t1 = (-b - disc) / (2 * a), t2 = (-b + disc) / (2 * a);
+  return (t1 >= 0 && t1 <= 1) || (t2 >= 0 && t2 <= 1);
+}
+function hasLOS(x1, y1, x2, y2) {
+  for (const w of MAP.walls) if (segRect(x1, y1, x2, y2, w.x, w.y, w.w, w.h)) return false;
+  for (const p of MAP.pillars) if (segCircle(x1, y1, x2, y2, p.x, p.y, p.r)) return false;
+  return true;
+}
+function moveEntity(e, dx, dy) {
+  e.x += dx;
+  for (const w of MAP.walls) if (circleRect(e.x, e.y, e.r, w.x, w.y, w.w, w.h)) pushOutOfRect(e, w.x, w.y, w.w, w.h);
+  for (const p of MAP.pillars) pushOutOfCircle(e, p.x, p.y, p.r);
+  e.y += dy;
+  for (const w of MAP.walls) if (circleRect(e.x, e.y, e.r, w.x, w.y, w.w, w.h)) pushOutOfRect(e, w.x, w.y, w.w, w.h);
+  for (const p of MAP.pillars) pushOutOfCircle(e, p.x, p.y, p.r);
+}
+
+function updateGuard(guard, dt) {
+  if (guard.hp <= 0) return;
+  const dx = player.x - guard.x, dy = player.y - guard.y;
+  const dist = Math.hypot(dx, dy);
+  const angP = Math.atan2(dy, dx);
+  let canSee = false;
+  if (dist < 300) {
+    let ad = Math.abs(angP - guard.angle);
+    while (ad > Math.PI) ad = Math.abs(ad - 2 * Math.PI);
+    if (ad < Math.PI / 2.4) canSee = hasLOS(guard.x, guard.y, player.x, player.y);
+  }
+  if (canSee) { guard.lostTimer = 1.8; guard.mode = 'attack'; guard.angle = angP; }
+  else { guard.lostTimer -= dt; if (guard.lostTimer <= 0) guard.mode = 'patrol'; }
+
+  if (guard.mode === 'patrol') {
+    const t = MAP.guardPath[guard.pathIdx];
+    const tdx = t.x - guard.x, tdy = t.y - guard.y;
+    const td = Math.hypot(tdx, tdy);
+    if (td < 6) guard.pathIdx = (guard.pathIdx + 1) % MAP.guardPath.length;
+    else {
+      moveEntity(guard, tdx / td * guard.speed * dt, tdy / td * guard.speed * dt);
+      guard.angle = Math.atan2(tdy, tdx);
+    }
+    guard.shootCd = Math.max(guard.shootCd, 0.5);
+  } else {
+    guard.shootCd -= dt;
+    if (guard.shootCd <= 0) {
+      const a = guard.angle + (Math.random() - 0.5) * 0.09;
+      bullets.push({
+        x: guard.x + Math.cos(guard.angle) * 22,
+        y: guard.y + Math.sin(guard.angle) * 22,
+        vx: Math.cos(a) * 360, vy: Math.sin(a) * 360,
+        life: 1.8, fromGuard: true, r: 3
+      });
+      guard.shootCd = 1.7;
+    }
+  }
+}
+
+function tryShoot() {
+  if (state !== STATE.PLAYING || inboxOpen) return;
+  if (player.reloading) return;
+  if (player.chamber <= 0) { startReload(); return; }
+  player.chamber--;
+  const a = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+  bullets.push({
+    x: player.x + Math.cos(a) * 22,
+    y: player.y + Math.sin(a) * 22,
+    vx: Math.cos(a) * FLINTLOCK.bulletSpeed,
+    vy: Math.sin(a) * FLINTLOCK.bulletSpeed,
+    life: 1.4, fromGuard: false, r: 3
+  });
+  startReload();
+  updateHud();
+}
+function startReload() {
+  if (player.reloading) return;
+  if (player.chamber >= FLINTLOCK.chamberSize) return;
+  if (player.reserve <= 0) { updateHud(); return; }
+  player.reloading = true;
+  player.reloadT = FLINTLOCK.reloadTime;
+  updateHud();
+}
+function updateReload(dt) {
+  if (!player.reloading) return;
+  player.reloadT -= dt;
+  if (player.reloadT <= 0) {
+    player.reloading = false;
+    player.reloadT = 0;
+    const need = FLINTLOCK.chamberSize - player.chamber;
+    const take = Math.min(need, player.reserve);
+    player.chamber += take;
+    player.reserve -= take;
+  }
+  updateHud();
+}
+
+function updateBullets(dt) {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    let hit = false;
+    for (const w of MAP.walls) if (circleRect(b.x, b.y, b.r, w.x, w.y, w.w, w.h)) { hit = true; break; }
+    if (!hit) for (const p of MAP.pillars) {
+      if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < (p.r + b.r) ** 2) { hit = true; break; }
+    }
+    if (!hit && !b.fromGuard) {
+      for (const g of guards) {
+        if (g.hp > 0 && (b.x - g.x) ** 2 + (b.y - g.y) ** 2 < (g.r + b.r) ** 2) {
+          g.hp -= FLINTLOCK.damage; hit = true;
+          if (g.hp <= 0) sessionCoins += 20;
+          updateHud();
+          break;
+        }
+      }
+    }
+    if (!hit && b.fromGuard) {
+      if ((b.x - player.x) ** 2 + (b.y - player.y) ** 2 < (player.r + b.r) ** 2) {
+        player.hp -= 20; hit = true; updateHud();
+        if (player.hp <= 0) { playerDeath(); return; }
+      }
+    }
+    if (hit || b.life <= 0) bullets.splice(i, 1);
+  }
+}
+
+function playerDeath() {
+  state = STATE.DIALOG;
+  showDialog('阵 亡', '守卫的火枪击中了你……\n\n蔷薇回廊重归寂静。\n本局获得的金币与信纸都已遗失。', () => backToSafehouse());
+}
+function playerExtract() {
+  state = STATE.DIALOG;
+  let gain = '本次收获：' + sessionCoins + ' 金币';
+  if (sessionClues.length) {
+    gain += '\n带走信纸 ' + sessionClues.length + ' 张：';
+    sessionClues.forEach(id => gain += '\n· ' + (CLUE_NAMES[id] || id));
+  } else gain += '\n（没有带走任何信纸）';
+  
+  let ending = '';
+  if (save.currentLevel === 1) {
+    if (sessionClues.length === 0) ending = '\n\n【结局：一无所获】\n你安全撤离，但没有任何发现。\n西尔维娅的下落依旧成谜。';
+    else if (sessionClues.length === 1) ending = '\n\n【结局：初窥端倪】\n你找到了一份信纸，\n但庄园的秘密远不止于此……\n也许下次应该更仔细搜查。';
+    else ending = '\n\n【结局：线索浮现】\n你收集了所有信纸，\n西尔维娅似乎听到了石墙后的呼唤。\n那扇门后，到底藏着什么？';
+  } else if (save.currentLevel === 2) {
+    if (sessionClues.length === 0) ending = '\n\n【结局：徒劳无功】\n你再次空手而归。\n园丁和庄园主都在隐瞒什么？';
+    else if (sessionClues.length === 1) ending = '\n\n【结局：迷雾渐开】\n你找到了一份关键证据，\n但还缺少最后一块拼图……';
+    else ending = '\n\n【结局：真相逼近】\n所有线索都指向那扇门。\n西尔维娅的母亲死于难产，\n而她的怨念从未散去。\n你必须再进去一次，找到最终答案。';
+  } else if (save.currentLevel === 3) {
+    if (sessionClues.length === 0) ending = '\n\n【结局：永远的谜】\n你最终没能找到真相。\n西尔维娅去了哪里，\n成为了阿什福德庄园永恒的谜团。';
+    else if (sessionClues.length === 1) ending = '\n\n【结局：部分真相】\n你找到了一些线索，\n但还不足以拼凑完整的故事。\n也许西尔维娅选择了自己的命运。';
+    else ending = '\n\n【结局：真相大白】\n你终于知道了全部真相。\n\n西尔维娅走进了那扇门，\n代替母亲承受永恒的孤独。\n\n她留下这些信纸，\n只为让后人知道——\n有些秘密，宁愿永远埋葬。\n\n你决定将这个秘密带进坟墓。\n阿什福德庄园，再无悲剧。';
+  }
+  
+  showDialog('撤 离 成 功', '你穿过拱门，安全撤回了庄园。\n\n' + gain + ending, () => {
+    save.coins += sessionCoins;
+    sessionClues.forEach(id => { if (!save.clues.includes(id)) save.clues.push(id); });
+    if (save.currentLevel < 3) save.currentLevel++;
+    save.ammo = 6;
+    writeSave();
+    backToSafehouse();
+  });
+}
+function backToSafehouse() {
+  stopLoop(); hideDialog(); keys = {};
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('safehouse').style.display = 'block';
+  refreshSafehouse();
+}
+
+function playerOnInbox() {
+  return Math.abs(player.x - INBOX.x) < INBOX.w / 2 + player.r &&
+         Math.abs(player.y - INBOX.y) < INBOX.h / 2 + player.r;
+}
+function openInbox() {
+  if (inboxOpen) return;
+  inboxOpen = true;
+  inboxMode = 'list';
+  readingIdx = -1;
+  state = STATE.DIALOG;
+  updateInboxDialog();
+  document.getElementById('dialog').style.display = 'flex';
+}
+function closeInbox() {
+  inboxOpen = false;
+  inboxMode = 'list';
+  readingIdx = -1;
+  state = STATE.PLAYING;
+  hideDialog();
+  lastT = performance.now();
+}
+function updateInboxDialog() {
+  const titleEl = document.getElementById('dialogTitle');
+  const textEl = document.getElementById('dialogText');
+  const hintEl = document.querySelector('#dialogBox .hint');
+
+  if (inboxMode === 'list') {
+    titleEl.innerText = '📜 信 匣';
+    if (sessionClues.length === 0) {
+      textEl.innerHTML = '<div style="color:#8a6a38; font-style:italic;">信匣空空如也……<br>你还没有拾取任何信纸。</div>';
+    } else {
+      let html = '<div style="margin-bottom:12px; color:#a8895a; font-size:13px;">点击信纸标题阅读</div>';
+      sessionClues.forEach((id, idx) => {
+        const name = CLUE_NAMES[id] || id;
+        html += `<div class="inbox-item" data-idx="${idx}">❦ ${name}</div>`;
+      });
+      textEl.innerHTML = html;
+      textEl.querySelectorAll('.inbox-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          readingIdx = parseInt(el.dataset.idx);
+          inboxMode = 'reading';
+          updateInboxDialog();
+        });
+      });
+    }
+    hintEl.innerText = sessionClues.length > 0 ? '— 点击空白处关闭 —' : '— 点击任意处关闭 —';
+  } else {
+    const clue = clues.find(c => c.id === sessionClues[readingIdx]);
+    if (clue) {
+      titleEl.innerText = clue.title;
+      textEl.innerText = clue.text;
+      hintEl.innerText = '— 点击返回信匣列表 —';
+    }
+  }
+}
+
+function showDialog(title, text, cb) {
+  document.getElementById('dialogTitle').innerText = title || '';
+  document.getElementById('dialogText').innerText = text;
+  document.getElementById('dialog').style.display = 'flex';
+  dialogCallback = cb;
+}
+function hideDialog() {
+  document.getElementById('dialog').style.display = 'none';
+  dialogCallback = null;
+}
+document.getElementById('dialog').addEventListener('click', (e) => {
+  if (inboxOpen) {
+    if (inboxMode === 'list') {
+      if (sessionClues.length === 0 || e.target.id === 'dialog' || e.target.classList.contains('hint')) {
+        closeInbox();
+      }
+    } else {
+      inboxMode = 'list';
+      updateInboxDialog();
+    }
+    return;
+  }
+  if (dialogCallback) {
+    const cb = dialogCallback;
+    hideDialog();
+    cb();
+  }
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  if (confirm('确定放弃本局进度并返回安全小屋？')) backToSafehouse();
+});
+document.getElementById('inboxBtn').addEventListener('click', () => {
+  if (!inboxOpen && state === STATE.PLAYING) openInbox();
+});
+
+function updateHud() {
+  if (!player) return;
+  document.getElementById('hp').innerText = Math.max(0, player.hp);
+  document.getElementById('ammo').innerText = player.chamber;
+  document.getElementById('reserve').innerText = player.reserve;
+  const rs = document.getElementById('reloadState');
+  if (player.reloading) rs.innerText = '装填 ' + player.reloadT.toFixed(1) + 's';
+  else if (player.chamber > 0) rs.innerText = '● 待发';
+  else if (player.reserve > 0) rs.innerText = '空膛 (R)';
+  else rs.innerText = '弹药耗尽';
+  document.getElementById('coinsHud').innerText = sessionCoins;
+  document.getElementById('clueHud').innerText = sessionClues.length;
+}
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === 'r' && running && state === STATE.PLAYING && !inboxOpen) startReload();
+  if (['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * (W / r.width);
+  mouse.y = (e.clientY - r.top) * (H / r.height);
+});
+canvas.addEventListener('mousedown', e => {
+  if (e.button === 0) { e.preventDefault(); tryShoot(); }
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+function startLoop() {
+  if (running) return;
+  running = true;
+  lastT = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+function stopLoop() {
+  running = false;
+  if (rafId !== null) cancelAnimationFrame(rafId);
+  rafId = null;
+}
+function loop(t) {
+  if (!running) return;
+  const dt = Math.min((t - lastT) / 1000, 0.05);
+  lastT = t;
+  if (state === STATE.PLAYING) update(dt);
+  render();
+  rafId = requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  let dx = 0, dy = 0;
+  if (keys['w'] || keys['arrowup']) dy -= 1;
+  if (keys['s'] || keys['arrowdown']) dy += 1;
+  if (keys['a'] || keys['arrowleft']) dx -= 1;
+  if (keys['d'] || keys['arrowright']) dx += 1;
+  if (dx || dy) {
+    const l = Math.hypot(dx, dy);
+    moveEntity(player, dx / l * player.speed * dt, dy / l * player.speed * dt);
+  }
+  player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+
+  updateReload(dt);
+  for (const g of guards) updateGuard(g, dt);
+  updateBullets(dt);
+  if (state !== STATE.PLAYING) return;
+
+  for (const c of clues) {
+    if (c.taken) continue;
+    if ((player.x - c.x) ** 2 + (player.y - c.y) ** 2 < 26 * 26) {
+      c.taken = true;
+      if (!sessionClues.includes(c.id)) sessionClues.push(c.id);
+      state = STATE.DIALOG;
+      updateHud();
+      showDialog(c.title, c.text, () => { state = STATE.PLAYING; lastT = performance.now(); });
+      return;
+    }
+  }
+
+  if (!inboxOpen && playerOnInbox()) {
+    openInbox();
+    return;
+  }
+
+  if ((player.x - extract.x) ** 2 + (player.y - extract.y) ** 2 < extract.r * extract.r) {
+    playerExtract();
+  }
+}
+
+function render() {
+  drawFloor();
+  drawWalls();
+  drawPillars();
+  drawInbox();
+  drawExtract();
+  for (const c of clues) if (!c.taken) drawParchment(c.x, c.y, c.label);
+  drawBullets();
+  for (const g of guards) drawGuard(g);
+  drawPlayer();
+  drawCrosshair();
+  drawProximityHints();
+}
+
+function drawFloor() {
+  const T = 40;
+  for (let y = 0; y < H; y += T) {
+    for (let x = 0; x < W; x += T) {
+      const even = ((x / T + y / T) % 2) === 0;
+      ctx.fillStyle = even ? '#4a3d30' : '#3b3026';
+      ctx.fillRect(x, y, T, T);
+    }
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += T) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += T) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  ctx.fillStyle = 'rgba(90,28,28,0.28)';
+  ctx.fillRect(300, 60, 200, 480);
+
+  ctx.fillStyle = getFloorGradient();
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawWalls() {
+  for (const w of MAP.walls) {
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(w.x + 3, w.y + 4, w.w, w.h);
+    ctx.fillStyle = '#6b6152';
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = 'rgba(30,24,18,0.55)'; ctx.lineWidth = 1;
+    const horizontal = w.w >= w.h;
+    if (horizontal) {
+      const bw = 34;
+      for (let x = w.x + bw; x < w.x + w.w; x += bw) {
+        ctx.beginPath(); ctx.moveTo(x, w.y); ctx.lineTo(x, w.y + w.h); ctx.stroke();
+      }
+      if (w.h > 16) { ctx.beginPath(); ctx.moveTo(w.x, w.y + w.h / 2); ctx.lineTo(w.x + w.w, w.y + w.h / 2); ctx.stroke(); }
+    } else {
+      const bh = 34;
+      for (let y = w.y + bh; y < w.y + w.h; y += bh) {
+        ctx.beginPath(); ctx.moveTo(w.x, y); ctx.lineTo(w.x + w.w, y); ctx.stroke();
+      }
+      if (w.w > 16) { ctx.beginPath(); ctx.moveTo(w.x + w.w / 2, w.y); ctx.lineTo(w.x + w.w / 2, w.y + w.h); ctx.stroke(); }
+    }
+    ctx.fillStyle = 'rgba(255,240,210,0.14)';
+    ctx.fillRect(w.x, w.y, w.w, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(w.x, w.y + w.h - 3, w.w, 3);
+    ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 2;
+    ctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2);
+  }
+}
+
+function drawPillars() {
+  for (const p of MAP.pillars) {
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.arc(p.x + 4, p.y + 5, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5f5648';
+    ctx.fillRect(p.x - p.r - 3, p.y - p.r - 3, (p.r + 3) * 2, (p.r + 3) * 2);
+    ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 2;
+    ctx.strokeRect(p.x - p.r - 3, p.y - p.r - 3, (p.r + 3) * 2, (p.r + 3) * 2);
+    ctx.fillStyle = '#9a8e7c';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3a2f22'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(60,48,36,0.45)';
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(p.x + Math.cos(a) * p.r * 0.72, p.y + Math.sin(a) * p.r * 0.72, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#b3a692';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,245,215,0.25)';
+    ctx.beginPath(); ctx.arc(p.x - 7, p.y - 8, p.r * 0.32, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawInbox() {
+  const x = INBOX.x, y = INBOX.y, w = INBOX.w, h = INBOX.h;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(x - w/2 + 3, y - h/2 + 4, w, h);
+  ctx.fillStyle = '#5a3a20';
+  ctx.fillRect(x - w/2, y - h/2, w, h);
+  ctx.strokeStyle = 'rgba(30,15,5,0.4)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x - w/2, y - h/2 + i * h/4);
+    ctx.lineTo(x + w/2, y - h/2 + i * h/4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#c9a857';
+  ctx.fillRect(x - 5, y - h/2 - 3, 10, 7);
+  ctx.fillRect(x - 4, y - 3, 8, 6);
+  ctx.strokeStyle = '#2a1810'; ctx.lineWidth = 2;
+  ctx.strokeRect(x - w/2, y - h/2, w, h);
+  ctx.fillStyle = '#c9a857';
+  ctx.font = '11px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('信 匣', x, y + h/2 + 14);
+  if (playerOnInbox() && !inboxOpen) {
+    ctx.strokeStyle = 'rgba(201,168,87,0.6)'; ctx.lineWidth = 2;
+    ctx.strokeRect(x - w/2 - 4, y - h/2 - 4, w + 8, h + 8);
+  }
+}
+
+function drawExtract() {
+  ctx.save();
+  ctx.translate(extract.x, extract.y);
+  ctx.fillStyle = 'rgba(201,168,87,0.14)';
+  ctx.beginPath(); ctx.arc(0, 0, extract.r + 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0a0604';
+  ctx.beginPath();
+  ctx.arc(0, 0, extract.r - 4, Math.PI, 0);
+  ctx.lineTo(extract.r - 4, 18); ctx.lineTo(-(extract.r - 4), 18);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#8a7c66'; ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.arc(0, 0, extract.r, Math.PI, 0);
+  ctx.lineTo(extract.r, 20); ctx.lineTo(-extract.r, 20);
+  ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = '#c9a857'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#c9a857';
+  ctx.fillRect(-4, -extract.r - 6, 8, 9);
+  ctx.restore();
+  ctx.fillStyle = '#c9a857';
+  ctx.font = '12px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('▲ 撤离拱门', extract.x, extract.y + 38);
+}
+
+function drawParchment(x, y, label) {
+  ctx.fillStyle = 'rgba(212,184,120,0.16)';
+  ctx.beginPath(); ctx.arc(x, y, 23, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(x - 8, y - 18, 16, 36);
+  ctx.fillStyle = '#e0cb96';
+  ctx.fillRect(x - 9, y - 19, 16, 36);
+  ctx.fillStyle = '#c9b075';
+  ctx.fillRect(x - 9, y - 19, 16, 3);
+  ctx.fillRect(x - 9, y + 14, 16, 3);
+  ctx.strokeStyle = '#6a4a20'; ctx.lineWidth = 1;
+  ctx.strokeRect(x - 9, y - 19, 16, 36);
+  ctx.strokeStyle = '#5a3a18';
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y - 14 + i * 6);
+    ctx.lineTo(x + (i === 4 ? 2 : 6), y - 14 + i * 6);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#8b2e2e';
+  ctx.beginPath(); ctx.arc(x + 4, y + 13, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8c878';
+  ctx.font = '11px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, x, y + 30);
+}
+
+function drawBullets() {
+  for (const b of bullets) {
+    ctx.fillStyle = b.fromGuard ? 'rgba(255,120,60,0.3)' : 'rgba(255,220,100,0.3)';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.fromGuard ? '#ff7a3a' : '#ffd760';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawGuard(guard) {
+  if (guard.hp > 0) {
+    ctx.save();
+    ctx.translate(guard.x, guard.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.arc(2, 3, guard.r, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(guard.angle);
+    
+    ctx.fillStyle = guard.mode === 'attack' ? '#3a3a6a' : '#2e3a5a';
+    ctx.beginPath(); ctx.arc(0, 0, guard.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 2; ctx.stroke();
+    
+    ctx.fillStyle = '#c9a857';
+    ctx.beginPath(); ctx.arc(-3, 0, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-7, 0, 1.6, 0, Math.PI * 2); ctx.fill();
+    
+    ctx.fillStyle = '#1a2030';
+    ctx.beginPath();
+    ctx.moveTo(-8, -10);
+    ctx.lineTo(0, -18);
+    ctx.lineTo(8, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#c9a857'; ctx.lineWidth = 1;
+    ctx.stroke();
+    
+    ctx.fillStyle = '#3a2a1a'; ctx.fillRect(10, -2.5, 20, 5);
+    ctx.fillStyle = '#5a4a3a'; ctx.fillRect(10, -3.5, 4, 7);
+    ctx.fillStyle = '#8a7a6a'; ctx.fillRect(12, -4, 2, 8);
+    
+    ctx.restore();
+    
+    ctx.fillStyle = '#300'; ctx.fillRect(guard.x - 18, guard.y - 27, 36, 4);
+    ctx.fillStyle = '#c33'; ctx.fillRect(guard.x - 18, guard.y - 27, 36 * Math.max(0, guard.hp) / guard.maxHp, 4);
+    if (guard.mode === 'attack') {
+      ctx.fillStyle = '#ff6a4a'; ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText('!', guard.x, guard.y - 32);
+    }
+  } else {
+    ctx.fillStyle = 'rgba(40,20,20,0.6)';
+    ctx.beginPath(); ctx.arc(guard.x, guard.y, guard.r + 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(120,30,30,0.35)';
+    ctx.beginPath(); ctx.arc(guard.x + 8, guard.y + 6, 7, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.arc(2, 3, player.r, 0, Math.PI * 2); ctx.fill();
+  ctx.rotate(player.angle);
+  ctx.fillStyle = '#8b2e2e';
+  ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#4a1515'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,200,200,0.12)';
+  ctx.beginPath(); ctx.arc(-4, -4, player.r * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8c878';
+  ctx.beginPath(); ctx.arc(-2, 0, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a2a1a'; ctx.fillRect(10, -2.5, 15, 5);
+  ctx.fillStyle = '#8a7a6a'; ctx.fillRect(10, -3.5, 3, 7);
+  ctx.fillStyle = player.chamber > 0 ? '#c9a857' : '#5a4a3a';
+  ctx.fillRect(11, -6, 3, 3);
+  ctx.restore();
+
+  if (player.reloading) {
+    const p = 1 - player.reloadT / FLINTLOCK.reloadTime;
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#c9a857'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r + 8, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#e8c878'; ctx.font = '11px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('装填中', player.x, player.y - 26);
+  } else if (player.chamber <= 0 && player.reserve > 0) {
+    ctx.fillStyle = '#e8a05a'; ctx.font = '11px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('空膛 · 按 R', player.x, player.y - 24);
+  } else if (player.chamber <= 0 && player.reserve <= 0) {
+    ctx.fillStyle = '#c96a5a'; ctx.font = '11px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('弹药耗尽', player.x, player.y - 24);
+  }
+
+  ctx.fillStyle = '#300'; ctx.fillRect(player.x - 18, player.y + 20, 36, 4);
+  ctx.fillStyle = '#4c9'; ctx.fillRect(player.x - 18, player.y + 20, 36 * Math.max(0, player.hp) / player.maxHp, 4);
+}
+
+function drawCrosshair() {
+  if (state !== STATE.PLAYING || inboxOpen) return;
+  const ready = player.chamber > 0 && !player.reloading;
+  ctx.strokeStyle = ready ? 'rgba(255,220,150,0.9)' : 'rgba(160,120,90,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(mouse.x - 14, mouse.y); ctx.lineTo(mouse.x - 5, mouse.y);
+  ctx.moveTo(mouse.x + 5, mouse.y);  ctx.lineTo(mouse.x + 14, mouse.y);
+  ctx.moveTo(mouse.x, mouse.y - 14); ctx.lineTo(mouse.x, mouse.y - 5);
+  ctx.moveTo(mouse.x, mouse.y + 5);  ctx.lineTo(mouse.x, mouse.y + 14);
+  ctx.stroke();
+  ctx.fillStyle = ready ? 'rgba(255,220,150,0.9)' : 'rgba(160,120,90,0.6)';
+  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 1.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawProximityHints() {
+  if (state !== STATE.PLAYING || inboxOpen) return;
+  
+  let nearestGuardDist = Infinity;
+  for (const g of guards) {
+    if (g.hp > 0) {
+      const dist = Math.hypot(player.x - g.x, player.y - g.y);
+      nearestGuardDist = Math.min(nearestGuardDist, dist);
+    }
+  }
+  if (nearestGuardDist < 150) {
+    ctx.fillStyle = 'rgba(255,100,80,0.9)';
+    ctx.font = 'bold 14px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚠ 守卫在附近！', player.x, player.y - 40);
+  }
+  
+  const distExtract = Math.hypot(player.x - extract.x, player.y - extract.y);
+  if (distExtract < 80) {
+    ctx.fillStyle = 'rgba(201,168,87,0.9)';
+    ctx.font = '13px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('走上拱门即可撤离', extract.x, extract.y - 45);
+  }
+}
+
+refreshSafehouse();
+</script>
+</body>
+</html>

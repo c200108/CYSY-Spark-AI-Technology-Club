@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小狗小猫五子棋 · 动态背景与胜利动画</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            /* 天空渐变背景 */
+            background: linear-gradient(180deg, #87ceeb 0%, #b0e0ff 40%, #d4ecff 100%);
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            padding: 16px; overflow: hidden; position: relative;
+        }
+
+        /* ====== 动态背景层 ====== */
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        /* 飘动的云朵 */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 60px;
+            filter: blur(3px);
+            animation: cloud-drift linear infinite;
+        }
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud::before {
+            width: 50%; height: 140%;
+            top: -40%; left: 15%;
+        }
+        .cloud::after {
+            width: 60%; height: 160%;
+            top: -60%; right: 15%;
+        }
+        @keyframes cloud-drift {
+            0%   { transform: translateX(-250px); }
+            100% { transform: translateX(110vw); }
+        }
+        /* 闪烁的星星 */
+        .star {
+            position: absolute;
+            color: white;
+            animation: star-twinkle ease-in-out infinite;
+            text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 12px rgba(255,255,180,0.6);
+            user-select: none;
+        }
+        @keyframes star-twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8) rotate(0deg); }
+            50%      { opacity: 1; transform: scale(1.2) rotate(20deg); }
+        }
+        /* 缓慢漂浮的装饰气泡 */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15));
+            animation: bubble-float linear infinite;
+            opacity: 0.5;
+        }
+        @keyframes bubble-float {
+            0%   { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50%  { opacity: 0.7; }
+            100% { transform: translateY(-110vh) translateX(30px); opacity: 0; }
+        }
+
+        /* ====== 主游戏容器 ====== */
+        .game-container {
+            background: rgba(255,255,255,0.92); backdrop-filter: blur(4px);
+            max-width: 520px; width: 100%; padding: 22px 22px 28px;
+            border-radius: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            text-align: center; position: relative; z-index: 2;
+        }
+        h1 { font-size: 1.8rem; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+        .subhead { font-size: 0.88rem; color: #64748b; margin-bottom: 12px; }
+
+        .mode-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+        .mode-btn {
+            flex: 1; max-width: 180px; border: 2px solid #cbd5e1; background: white;
+            color: #475569; font-size: 0.92rem; font-weight: 600; padding: 10px 12px;
+            border-radius: 24px; cursor: pointer; transition: 0.15s; font-family: inherit;
+        }
+        .mode-btn:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); }
+        .mode-btn.active {
+            background: #8b5cf6; border-color: #8b5cf6; color: white;
+            box-shadow: 0 4px 10px rgba(139,92,246,0.3);
+        }
+        .mode-btn.active:hover { background: #7c3aed; }
+
+        .difficulty-bar {
+            display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .difficulty-bar.hidden { display: none; }
+        .difficulty-btn {
+            border: 2px solid #cbd5e1; background: white; color: #475569;
+            font-size: 0.86rem; font-weight: 600; padding: 7px 16px;
+            border-radius: 24px; cursor: pointer; transition: 0.15s; font-family: inherit;
+        }
+        .difficulty-btn:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); }
+        .difficulty-btn.active {
+            background: #3b82f6; border-color: #3b82f6; color: white;
+            box-shadow: 0 4px 10px rgba(59,130,246,0.3);
+        }
+        .difficulty-btn.active:hover { background: #2563eb; }
+
+        .skin-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .skin-group {
+            display: flex; align-items: center; gap: 6px; background: #f8fafc;
+            padding: 5px 10px 5px 12px; border-radius: 40px; border: 1.5px solid #e2e8f0;
+        }
+        .skin-label { font-size: 0.78rem; font-weight: 600; color: #64748b; white-space: nowrap; }
+        .skin-select {
+            font-family: inherit; font-size: 0.85rem; padding: 5px 8px;
+            border-radius: 16px; border: 1.5px solid #cbd5e1; background: white;
+            color: #1e293b; font-weight: 500; cursor: pointer; outline: none; max-width: 110px;
+        }
+        .skin-select:focus { border-color: #8b5cf6; }
+
+        .status-title {
+            font-size: 1.05rem; font-weight: 700; color: #0f172a;
+            background: #fef3c7; padding: 7px 18px; border-radius: 30px;
+            display: inline-block; margin-bottom: 12px;
+            border: 1.5px solid #fcd34d; letter-spacing: 0.3px;
+        }
+
+        .board-wrapper { display: flex; justify-content: center; margin-bottom: 14px; }
+        canvas {
+            background: #fde68a; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: block;
+            width: 100%; max-width: 400px; height: auto;
+            cursor: pointer; touch-action: manipulation;
+        }
+        .message-box {
+            min-height: 56px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px;
+            margin: 4px 0 8px; padding: 6px;
+        }
+        .hint-text { font-size: 1.15rem; font-weight: 500; color: #0f172a; word-break: break-word; }
+        .error-text {
+            color: #b91c1c; background: #fee2e2; padding: 8px 18px;
+            border-radius: 40px; font-size: 1rem; font-weight: 500; display: inline-block;
+        }
+        .success-text {
+            color: #166534; background: #dcfce7; padding: 8px 18px;
+            border-radius: 40px; font-size: 1.15rem; font-weight: 600; display: inline-block;
+        }
+        .info-badge {
+            font-size: 0.92rem; color: #475569; background: #eef2f6;
+            padding: 6px 18px; border-radius: 40px; font-weight: 500;
+            display: inline-block; margin-top: 2px;
+        }
+        .restart-btn {
+            background: #f1f5f9; color: #1e293b; border: 1px solid #e2e8f0;
+            width: 100%; margin-top: 6px; font-weight: 500;
+            font-size: 1rem; border-radius: 24px; padding: 13px 22px;
+            cursor: pointer; transition: 0.15s;
+        }
+        .restart-btn:hover { background: #e2e8f0; transform: scale(1.02); }
+        .restart-btn:active { transform: scale(0.98); }
+        @media (max-width: 400px) {
+            .game-container { padding: 16px 12px; }
+            h1 { font-size: 1.45rem; }
+            .difficulty-btn { padding: 6px 12px; font-size: 0.8rem; }
+            .mode-btn { font-size: 0.85rem; padding: 8px 10px; }
+            .skin-group { padding: 4px 8px 4px 10px; }
+            .skin-select { font-size: 0.8rem; max-width: 90px; }
+        }
+
+        /* ========== 彩带 ========== */
+        .confetti-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute; width: 10px; height: 20px; top: -30px;
+            opacity: 0.9; animation: confetti-fall linear forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+        }
+
+        /* ============================================================ */
+        /* ========== 全屏卡通胜利/失败动画 ========== */
+        /* ============================================================ */
+        .victory-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .victory-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .victory-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.15), rgba(0,0,0,0.55));
+            animation: overlay-fade 1s ease forwards;
+        }
+        @keyframes overlay-fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .victory-card {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 40px 48px;
+            border-radius: 40px;
+            background: linear-gradient(145deg, #fffdf5, #fff7e0);
+            box-shadow:
+                0 30px 80px rgba(0,0,0,0.35),
+                0 0 0 6px rgba(255,255,255,0.6),
+                0 0 60px rgba(255,220,100,0.7);
+            transform: scale(0.3) rotate(-15deg);
+            opacity: 0;
+            animation: card-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards;
+            border: 4px solid #ffe066;
+        }
+        @keyframes card-pop {
+            0%   { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+            60%  { transform: scale(1.08) rotate(4deg); opacity: 1; }
+            80%  { transform: scale(0.97) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .victory-emoji {
+            font-size: 5.5rem;
+            line-height: 1;
+            display: block;
+            margin-bottom: 10px;
+            animation: emoji-bounce 1.2s ease-in-out infinite;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+        }
+        @keyframes emoji-bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-16px) scale(1.08); }
+        }
+
+        .victory-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            background: linear-gradient(180deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 0 rgba(238,90,36,0.15);
+            animation: title-shine 2s ease-in-out infinite;
+        }
+        @keyframes title-shine {
+            0%, 100% { filter: brightness(1); }
+            50%      { filter: brightness(1.25); }
+        }
+        .victory-title.fail {
+            background: linear-gradient(180deg, #6366f1, #4338ca);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 0 rgba(67,56,202,0.15);
+        }
+
+        .victory-sub {
+            font-size: 1.1rem;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .victory-btn {
+            pointer-events: auto;
+            background: linear-gradient(180deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 14px 42px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0,0,0,0.15);
+            transition: 0.1s;
+            letter-spacing: 1px;
+        }
+        .victory-btn:hover {
+            background: linear-gradient(180deg, #fcd34d, #fbbf24);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #b45309, 0 14px 24px rgba(0,0,0,0.18);
+        }
+        .victory-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(0,0,0,0.12);
+        }
+
+        .victory-decoration {
+            position: absolute;
+            font-size: 2.4rem;
+            animation: orbit 3s linear infinite;
+            opacity: 0.9;
+        }
+        .victory-decoration.d1 { top: -30px; left: -30px; animation-delay: 0s; }
+        .victory-decoration.d2 { top: -30px; right: -30px; animation-delay: 0.7s; }
+        .victory-decoration.d3 { bottom: -30px; left: -30px; animation-delay: 1.4s; }
+        .victory-decoration.d4 { bottom: -30px; right: -30px; animation-delay: 2.1s; }
+        @keyframes orbit {
+            0%   { transform: rotate(0deg) scale(1); }
+            50%  { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .success-rain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10001;
+            overflow: hidden;
+        }
+        .success-rain span {
+            position: absolute;
+            top: -40px;
+            font-size: 2rem;
+            animation: rain-fall linear forwards;
+        }
+        @keyframes rain-fall {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(115vh) rotate(540deg); opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="victory-overlay" id="victoryOverlay"></div>
+
+    <div class="game-container">
+        <h1>🐶 小狗小猫五子棋 🐱</h1>
+        <p class="subhead">黑方先手 · 五子连珠获胜</p>
+
+        <div class="mode-bar" id="modeBar">
+            <button class="mode-btn" data-mode="pvp">👥 人人对战</button>
+            <button class="mode-btn active" data-mode="pvc">🤖 人机对战</button>
+        </div>
+
+        <div class="difficulty-bar" id="difficultyBar">
+            <button class="difficulty-btn" data-difficulty="easy">🌱 简单</button>
+            <button class="difficulty-btn active" data-difficulty="normal">⚔️ 普通</button>
+            <button class="difficulty-btn" data-difficulty="hard">🔥 困难</button>
+        </div>
+
+        <div class="skin-bar" id="skinBar">
+            <div class="skin-group">
+                <span class="skin-label" id="blackSkinLabel">🐶 黑方</span>
+                <select class="skin-select" id="blackSkinSelect"></select>
+            </div>
+            <div class="skin-group">
+                <span class="skin-label" id="whiteSkinLabel">🐱 白方</span>
+                <select class="skin-select" id="whiteSkinSelect"></select>
+            </div>
+        </div>
+
+        <div class="status-title" id="statusTitle">🤖 人机对战 · ⚔️ 普通模式</div>
+
+        <div class="board-wrapper">
+            <canvas id="boardCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <div class="message-box">
+            <span class="hint-text" id="hintText">轮到你了，请落子</span>
+            <span class="info-badge" id="infoDisplay">🐶：0 手 | 🐱：0 手</span>
+        </div>
+
+        <button class="restart-btn" id="restartBtn">🔄 重新开始</button>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 常量配置 ====================
+            const BOARD_SIZE = 15;
+            const CELL_SIZE = 400 / BOARD_SIZE;
+            const CANVAS_SIZE = 400;
+
+            const EMPTY = 0;
+            const BLACK = 1;
+            const WHITE = 2;
+
+            // ===== 棋子换装选项（新增默认黑白棋） =====
+            // isClassic: true 表示经典黑白棋（用纯色圆形绘制，不使用表情符号）
+            const EMOJI_OPTIONS = [
+                { value: '⚫', label: '⚫ 黑棋', isClassic: true, color: '#1a1a1a' },
+                { value: '⚪', label: '⚪ 白棋', isClassic: true, color: '#f8f8f8' },
+                { value: '🐶', label: '🐶 小狗' },
+                { value: '🐱', label: '🐱 小猫' },
+                { value: '🐼', label: '🐼 熊猫' },
+                { value: '🐰', label: '🐰 兔子' },
+                { value: '🦊', label: '🦊 狐狸' },
+                { value: '🐻', label: '🐻 小熊' },
+                { value: '🐨', label: '🐨 考拉' },
+                { value: '🐸', label: '🐸 青蛙' },
+                { value: '🐷', label: '🐷 小猪' },
+                { value: '🐵', label: '🐵 猴子' },
+                { value: '🦁', label: '🦁 狮子' },
+                { value: '🐯', label: '🐯 老虎' },
+                { value: '🐮', label: '🐮 奶牛' },
+                { value: '🐔', label: '🐔 小鸡' },
+                { value: '🐧', label: '🐧 企鹅' },
+                { value: '🦄', label: '🦄 独角兽' }
+            ];
+
+            // 根据皮肤 value 获取它的配置
+            function getSkinConfig(value) {
+                const found = EMOJI_OPTIONS.find(o => o.value === value);
+                if (found) return found;
+                return { value: value, label: value, isClassic: false };
+            }
+
+            const DEFAULT_BLACK_SKIN = '🐶';
+            const DEFAULT_WHITE_SKIN = '🐱';
+
+            const DIFFICULTY_NAMES = { easy: '🌱 简单模式', normal: '⚔️ 普通模式', hard: '🔥 困难模式' };
+            const MODE_NAMES = { pvc: '🤖 人机对战', pvp: '👥 人人对战' };
+
+            // ==================== DOM ====================
+            const canvas = document.getElementById('boardCanvas');
+            const ctx = canvas.getContext('2d');
+            const hintText = document.getElementById('hintText');
+            const infoDisplay = document.getElementById('infoDisplay');
+            const restartBtn = document.getElementById('restartBtn');
+            const confettiContainer = document.getElementById('confettiContainer');
+            const modeBar = document.getElementById('modeBar');
+            const difficultyBar = document.getElementById('difficultyBar');
+            const statusTitle = document.getElementById('statusTitle');
+            const blackSkinSelect = document.getElementById('blackSkinSelect');
+            const whiteSkinSelect = document.getElementById('whiteSkinSelect');
+            const blackSkinLabel = document.getElementById('blackSkinLabel');
+            const whiteSkinLabel = document.getElementById('whiteSkinLabel');
+            const victoryOverlay = document.getElementById('victoryOverlay');
+            const bgLayer = document.getElementById('bgLayer');
+
+            // ==================== 状态 ====================
+            let board = [];
+            let currentPlayer = BLACK;
+            let gameOver = false;
+            let blackMoveCount = 0;
+            let whiteMoveCount = 0;
+            let isComputerThinking = false;
+            let confettiInterval = null;
+
+            let currentMode = 'pvc';
+            let currentDifficulty = 'normal';
+            let blackSkin = DEFAULT_BLACK_SKIN;
+            let whiteSkin = DEFAULT_WHITE_SKIN;
+
+            let winningLine = null;
+            let winner = null;
+            let popAnimProgress = 0;
+            let popAnimationId = null;
+
+            let lastMove = null;
+
+            let victoryTimers = [];
+            let victoryRainSpans = [];
+
+            // ==================== 动态背景生成 ====================
+            function createBackground() {
+                bgLayer.innerHTML = '';
+
+                // 1. 云朵
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    const w = 100 + Math.random() * 140;
+                    const h = 40 + Math.random() * 40;
+                    cloud.style.width = w + 'px';
+                    cloud.style.height = h + 'px';
+                    cloud.style.top = (5 + Math.random() * 60) + '%';
+                    cloud.style.left = '-250px';
+                    cloud.style.animationDuration = (28 + Math.random() * 30) + 's';
+                    cloud.style.animationDelay = (Math.random() * -40) + 's';
+                    cloud.style.opacity = 0.45 + Math.random() * 0.4;
+                    bgLayer.appendChild(cloud);
+                }
+
+                // 2. 星星
+                const starChars = ['✦', '✧', '✩', '✪', '✫', '⭐'];
+                for (let i = 0; i < 22; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 70 + '%';
+                    star.style.fontSize = (10 + Math.random() * 16) + 'px';
+                    star.style.animationDuration = (2 + Math.random() * 3) + 's';
+                    star.style.animationDelay = (Math.random() * 3) + 's';
+                    bgLayer.appendChild(star);
+                }
+
+                // 3. 气泡
+                for (let i = 0; i < 8; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    const size = 20 + Math.random() * 60;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+                    bubble.style.left = Math.random() * 100 + '%';
+                    bubble.style.bottom = '-100px';
+                    bubble.style.animationDuration = (12 + Math.random() * 18) + 's';
+                    bubble.style.animationDelay = (Math.random() * -15) + 's';
+                    bgLayer.appendChild(bubble);
+                }
+            }
+
+            // ==================== 初始化下拉框 ====================
+            function initSkinSelects() {
+                EMOJI_OPTIONS.forEach(opt => {
+                    const o1 = document.createElement('option');
+                    o1.value = opt.value; o1.textContent = opt.label;
+                    blackSkinSelect.appendChild(o1);
+                    const o2 = document.createElement('option');
+                    o2.value = opt.value; o2.textContent = opt.label;
+                    whiteSkinSelect.appendChild(o2);
+                });
+                blackSkinSelect.value = blackSkin;
+                whiteSkinSelect.value = whiteSkin;
+            }
+
+            // ==================== 初始化棋盘 ====================
+            function initBoard() {
+                board = [];
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    board.push(new Array(BOARD_SIZE).fill(EMPTY));
+                }
+            }
+
+            // ==================== 绘制单个棋子（统一处理经典黑白棋和表情棋子） ====================
+            function drawStone(stone, x, y, radius) {
+                const skinValue = stone === BLACK ? blackSkin : whiteSkin;
+                const config = getSkinConfig(skinValue);
+
+                if (config.isClassic) {
+                    // ===== 经典黑白棋：绘制纯色圆形 =====
+                    // 阴影
+                    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                    ctx.shadowBlur = 6;
+                    ctx.shadowOffsetX = 1;
+                    ctx.shadowOffsetY = 2;
+
+                    // 棋子主体
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    if (stone === BLACK) {
+                        // 黑棋：径向渐变增加立体感
+                        const grad = ctx.createRadialGradient(
+                            x - radius * 0.35, y - radius * 0.35, radius * 0.15,
+                            x, y, radius
+                        );
+                        grad.addColorStop(0, '#555555');
+                        grad.addColorStop(1, '#111111');
+                        ctx.fillStyle = grad;
+                    } else {
+                        // 白棋
+                        const grad = ctx.createRadialGradient(
+                            x - radius * 0.35, y - radius * 0.35, radius * 0.15,
+                            x, y, radius
+                        );
+                        grad.addColorStop(0, '#ffffff');
+                        grad.addColorStop(1, '#d4d4d4');
+                        ctx.fillStyle = grad;
+                    }
+                    ctx.fill();
+
+                    // 重置阴影
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 0;
+
+                    // 边框
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = stone === BLACK ? '#000000' : '#b0b0b0';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+
+                } else {
+                    // ===== 表情棋子：绘制圆底 + 表情 =====
+                    // 圆底
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius + 1, 0, Math.PI * 2);
+                    ctx.fillStyle = stone === BLACK ? '#fef3c7' : '#f0f9ff';
+                    ctx.fill();
+                    ctx.strokeStyle = stone === BLACK ? '#d97706' : '#93c5fd';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // 表情
+                    ctx.font = `${radius * 1.8}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#000000';
+                    ctx.fillText(skinValue, x, y + 1);
+                }
+            }
+
+            // ==================== 绘制棋盘 ====================
+            function drawBoard() {
+                ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = '#b45309';
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    const x = i * CELL_SIZE + CELL_SIZE / 2;
+                    ctx.beginPath(); ctx.moveTo(x, CELL_SIZE / 2); ctx.lineTo(x, CANVAS_SIZE - CELL_SIZE / 2); ctx.stroke();
+                    const y = i * CELL_SIZE + CELL_SIZE / 2;
+                    ctx.beginPath(); ctx.moveTo(CELL_SIZE / 2, y); ctx.lineTo(CANVAS_SIZE - CELL_SIZE / 2, y); ctx.stroke();
+                }
+
+                const starPositions = [[7,7],[3,3],[11,3],[3,11],[11,11]];
+                starPositions.forEach(([row, col]) => {
+                    const x = col * CELL_SIZE + CELL_SIZE / 2;
+                    const y = row * CELL_SIZE + CELL_SIZE / 2;
+                    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#b45309'; ctx.fill();
+                });
+
+                // 绘制所有棋子
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const stone = board[row][col];
+                        if (stone === EMPTY) continue;
+
+                        const x = col * CELL_SIZE + CELL_SIZE / 2;
+                        const y = row * CELL_SIZE + CELL_SIZE / 2;
+                        let radius = CELL_SIZE * 0.4;
+
+                        if (winningLine && winningLine.some(p => p.row === row && p.col === col)) {
+                            if (popAnimProgress > 0) {
+                                const t = popAnimProgress;
+                                const scale = 1 + 0.35 * Math.sin(t * Math.PI * 2) * Math.max(0, 1 - t * 0.8);
+                                radius = CELL_SIZE * 0.4 * (t >= 0.9 ? 1 : scale);
+                            }
+                        }
+
+                        drawStone(stone, x, y, radius);
+                    }
+                }
+
+                // 白圈标记最后落子
+                if (lastMove) {
+                    const { row, col } = lastMove;
+                    if (board[row] && board[row][col] !== EMPTY) {
+                        const x = col * CELL_SIZE + CELL_SIZE / 2;
+                        const y = row * CELL_SIZE + CELL_SIZE / 2;
+                        const ringRadius = CELL_SIZE * 0.44;
+
+                        ctx.beginPath();
+                        ctx.arc(x, y, ringRadius, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(x, y, ringRadius - 1.5, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+                }
+
+                // 胜利红线
+                if (winningLine && winningLine.length >= 2) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.shadowColor = 'rgba(239,68,68,0.5)'; ctx.shadowBlur = 8;
+
+                    const first = winningLine[0];
+                    ctx.moveTo(first.col * CELL_SIZE + CELL_SIZE / 2, first.row * CELL_SIZE + CELL_SIZE / 2);
+                    for (let i = 1; i < winningLine.length; i++) {
+                        const p = winningLine[i];
+                        ctx.lineTo(p.col * CELL_SIZE + CELL_SIZE / 2, p.row * CELL_SIZE + CELL_SIZE / 2);
+                    }
+                    ctx.stroke();
+                    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+                }
+            }
+
+            // ==================== 获取皮肤显示名称（用于文字） ====================
+            function getSkinDisplayName(value) {
+                const cfg = getSkinConfig(value);
+                return cfg.value;  // 直接用 value，表情或⚫⚪都能显示
+            }
+
+            // ==================== 状态更新 ====================
+            function updateStatus() {
+                infoDisplay.textContent = `${blackSkin}：${blackMoveCount} 手 | ${whiteSkin}：${whiteMoveCount} 手`;
+                if (gameOver) return;
+                if (currentMode === 'pvc') {
+                    hintText.textContent = currentPlayer === BLACK ? '轮到你了，请落子' : '电脑思考中...';
+                } else {
+                    hintText.textContent = currentPlayer === BLACK ? '轮到黑方落子' : '轮到白方落子';
+                }
+            }
+
+            function updateStatusTitle() {
+                const modeText = MODE_NAMES[currentMode];
+                if (currentMode === 'pvc') {
+                    statusTitle.textContent = `${modeText} · ${DIFFICULTY_NAMES[currentDifficulty]}`;
+                } else {
+                    statusTitle.textContent = `${modeText} · 👥 同屏对战`;
+                }
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.mode === currentMode);
+                });
+                document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.difficulty === currentDifficulty);
+                });
+                difficultyBar.classList.toggle('hidden', currentMode !== 'pvc');
+            }
+
+            function updateSkinLabels() {
+                blackSkinLabel.textContent = `${blackSkin} 黑方`;
+                whiteSkinLabel.textContent = `${whiteSkin} 白方`;
+                blackSkinSelect.value = blackSkin;
+                whiteSkinSelect.value = whiteSkin;
+            }
+
+            // ==================== 胜负检测 ====================
+            function getWinningLine(row, col, player) {
+                const directions = [[0,1],[1,0],[1,1],[1,-1]];
+                for (let [dx, dy] of directions) {
+                    const line = [{ row, col }];
+                    for (let step = 1; step < 5; step++) {
+                        const nr = row + dx * step, nc = col + dy * step;
+                        if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                        if (board[nr][nc] === player) line.push({ row: nr, col: nc }); else break;
+                    }
+                    for (let step = 1; step < 5; step++) {
+                        const nr = row - dx * step, nc = col - dy * step;
+                        if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                        if (board[nr][nc] === player) line.unshift({ row: nr, col: nc }); else break;
+                    }
+                    if (line.length >= 5) {
+                        const currentIdx = line.findIndex(p => p.row === row && p.col === col);
+                        let start = Math.max(0, currentIdx - 2);
+                        let end = Math.min(line.length, start + 5);
+                        if (end - start < 5) start = Math.max(0, end - 5);
+                        return line.slice(start, end);
+                    }
+                }
+                return null;
+            }
+
+            function isBoardFull() {
+                for (let row = 0; row < BOARD_SIZE; row++)
+                    for (let col = 0; col < BOARD_SIZE; col++)
+                        if (board[row][col] === EMPTY) return false;
+                return true;
+            }
+
+            // ==================== 弹出动画 ====================
+            function startPopAnimation() {
+                if (popAnimationId) cancelAnimationFrame(popAnimationId);
+                popAnimProgress = 0.01;
+                const startTime = performance.now();
+                const duration = 900;
+
+                function animate(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    popAnimProgress = progress;
+                    drawBoard();
+                    if (progress < 1) {
+                        popAnimationId = requestAnimationFrame(animate);
+                    } else {
+                        popAnimProgress = 1;
+                        drawBoard();
+                        popAnimationId = null;
+                    }
+                }
+                popAnimationId = requestAnimationFrame(animate);
+            }
+
+            // ==================== 全屏卡通胜利/失败动画 ====================
+            function showVictoryAnimation(isWin, winnerEmoji, winnerName) {
+                victoryOverlay.innerHTML = '';
+                victoryOverlay.classList.add('show');
+
+                const card = document.createElement('div');
+                card.className = 'victory-card';
+
+                const decorations = ['✨', '🌟', '💫', '⭐'];
+                const dClasses = ['d1', 'd2', 'd3', 'd4'];
+                decorations.forEach((d, i) => {
+                    const deco = document.createElement('span');
+                    deco.className = 'victory-decoration ' + dClasses[i];
+                    deco.textContent = d;
+                    card.appendChild(deco);
+                });
+
+                const emojiEl = document.createElement('span');
+                emojiEl.className = 'victory-emoji';
+                emojiEl.textContent = isWin ? '🏆' : '😿';
+                card.appendChild(emojiEl);
+
+                const title = document.createElement('div');
+                title.className = 'victory-title' + (isWin ? '' : ' fail');
+                title.textContent = isWin ? '挑战成功' : '挑战失败';
+                card.appendChild(title);
+
+                const sub = document.createElement('div');
+                sub.className = 'victory-sub';
+                if (isWin) {
+                    sub.textContent = `${winnerEmoji} ${winnerName} 太厉害了！🎉`;
+                } else {
+                    sub.textContent = `再接再厉，下一局一定行！💪`;
+                }
+                card.appendChild(sub);
+
+                const btn = document.createElement('button');
+                btn.className = 'victory-btn';
+                btn.textContent = '再来一局';
+                btn.addEventListener('click', function() {
+                    closeVictoryAnimation();
+                    resetGame();
+                });
+                card.appendChild(btn);
+
+                victoryOverlay.appendChild(card);
+
+                if (isWin) {
+                    createSuccessRain();
+                }
+            }
+
+            function createSuccessRain() {
+                const rainContainer = document.createElement('div');
+                rainContainer.className = 'success-rain';
+                document.body.appendChild(rainContainer);
+
+                const chars = ['🎉', '🎊', '⭐', '✨', '🌟', '💫', '🎈', '🎁', '🏆', '💛'];
+                const spanElements = [];
+                for (let i = 0; i < 40; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = chars[Math.floor(Math.random() * chars.length)];
+                    span.style.left = Math.random() * 100 + '%';
+                    span.style.fontSize = (18 + Math.random() * 26) + 'px';
+                    span.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+                    span.style.animationDelay = (Math.random() * 2) + 's';
+                    rainContainer.appendChild(span);
+                    spanElements.push(span);
+                }
+                victoryRainSpans.push({ container: rainContainer, elements: spanElements });
+
+                const t = setTimeout(() => {
+                    if (rainContainer.parentNode) rainContainer.parentNode.removeChild(rainContainer);
+                }, 6000);
+                victoryTimers.push(t);
+            }
+
+            function closeVictoryAnimation() {
+                victoryOverlay.classList.remove('show');
+                const t = setTimeout(() => {
+                    victoryOverlay.innerHTML = '';
+                }, 450);
+                victoryTimers.push(t);
+
+                victoryTimers.forEach(id => clearTimeout(id));
+                victoryTimers = [];
+                victoryRainSpans.forEach(item => {
+                    if (item.container.parentNode) item.container.parentNode.removeChild(item.container);
+                });
+                victoryRainSpans = [];
+            }
+
+            // ==================== 结束游戏 ====================
+            function endGame(winnerPlayer, winningFive = null) {
+                gameOver = true;
+                winner = winnerPlayer;
+                winningLine = winningFive;
+
+                const winnerEmoji = winnerPlayer === BLACK ? blackSkin : whiteSkin;
+                const winnerName = winnerPlayer === BLACK ? '黑方' : '白方';
+
+                let isWin = false;
+                if (currentMode === 'pvc') {
+                    if (winnerPlayer === BLACK) {
+                        hintText.textContent = `🎉 你赢了！${winnerEmoji} 真棒！`;
+                        hintText.className = 'hint-text success-text';
+                        isWin = true;
+                        startConfetti();
+                        if (winningLine) startPopAnimation();
+                    } else if (winnerPlayer === WHITE) {
+                        hintText.textContent = `💻 电脑赢了，${winnerEmoji} 狡猾～`;
+                        hintText.className = 'hint-text error-text';
+                        isWin = false;
+                        if (winningLine) startPopAnimation();
+                    } else {
+                        hintText.textContent = '🤝 平局！棋盘满了';
+                        hintText.className = 'hint-text';
+                        isWin = false;
+                    }
+                } else {
+                    if (winnerPlayer) {
+                        hintText.textContent = `🎉 ${winnerName} (${winnerEmoji}) 获胜！`;
+                        hintText.className = 'hint-text success-text';
+                        isWin = true;
+                        startConfetti();
+                        if (winningLine) startPopAnimation();
+                    } else {
+                        hintText.textContent = '🤝 平局！棋盘满了';
+                        hintText.className = 'hint-text';
+                        isWin = false;
+                    }
+                }
+
+                updateStatus();
+                drawBoard();
+
+                const delay = winningFive ? 1000 : 400;
+                setTimeout(() => {
+                    if (winnerPlayer === null) {
+                        showVictoryAnimation(false, winnerEmoji, winnerName);
+                    } else if (currentMode === 'pvc') {
+                        if (winnerPlayer === BLACK) {
+                            showVictoryAnimation(true, blackSkin, '你');
+                        } else {
+                            showVictoryAnimation(false, whiteSkin, '电脑');
+                        }
+                    } else {
+                        showVictoryAnimation(true, winnerEmoji, winnerName);
+                    }
+                }, delay);
+            }
+
+            // ==================== 彩带（棋盘局部庆祝） ====================
+            function startConfetti() {
+                if (confettiInterval) clearInterval(confettiInterval);
+                confettiInterval = setInterval(() => { createConfettiPiece(); }, 120);
+                setTimeout(() => {
+                    if (confettiInterval) { clearInterval(confettiInterval); confettiInterval = null; }
+                }, 3000);
+            }
+
+            function createConfettiPiece() {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const left = Math.random() * 100;
+                const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#f97316','#14b8a6'];
+                piece.style.left = left + 'vw';
+                piece.style.width = (6 + Math.random() * 8) + 'px';
+                piece.style.height = (10 + Math.random() * 14) + 'px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                piece.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.6) + 's';
+                piece.style.animationName = 'confetti-fall';
+                confettiContainer.appendChild(piece);
+                setTimeout(() => {
+                    if (piece.parentNode) piece.parentNode.removeChild(piece);
+                }, 5500);
+            }
+
+            function clearConfetti() {
+                if (confettiInterval) { clearInterval(confettiInterval); confettiInterval = null; }
+                while (confettiContainer.firstChild) confettiContainer.removeChild(confettiContainer.firstChild);
+            }
+
+            // ==================== 重置 ====================
+            function resetGame() {
+                clearConfetti();
+
+                if (popAnimationId) {
+                    cancelAnimationFrame(popAnimationId);
+                    popAnimationId = null;
+                }
+                popAnimProgress = 0;
+
+                initBoard();
+                currentPlayer = BLACK;
+                gameOver = false;
+                blackMoveCount = 0;
+                whiteMoveCount = 0;
+                isComputerThinking = false;
+                winningLine = null;
+                winner = null;
+                lastMove = null;
+
+                hintText.className = 'hint-text';
+                hintText.textContent = currentMode === 'pvp' ? '轮到黑方落子' : '轮到你了，请落子';
+
+                updateStatus();
+                updateStatusTitle();
+                updateSkinLabels();
+                drawBoard();
+            }
+
+            // ==================== 落子 ====================
+            function playerMove(row, col) {
+                if (gameOver || isComputerThinking) return false;
+                if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return false;
+                if (board[row][col] !== EMPTY) return false;
+                if (currentMode === 'pvc' && currentPlayer !== BLACK) return false;
+
+                board[row][col] = currentPlayer;
+                if (currentPlayer === BLACK) blackMoveCount++; else whiteMoveCount++;
+                lastMove = { row, col };
+
+                drawBoard();
+                updateStatus();
+
+                const winLine = getWinningLine(row, col, currentPlayer);
+                if (winLine) {
+                    endGame(currentPlayer, winLine);
+                    drawBoard();
+                    return true;
+                }
+
+                if (isBoardFull()) {
+                    endGame(null);
+                    drawBoard();
+                    return true;
+                }
+
+                currentPlayer = currentPlayer === BLACK ? WHITE : BLACK;
+                updateStatus();
+                drawBoard();
+
+                if (currentMode === 'pvc' && currentPlayer === WHITE) {
+                    isComputerThinking = true;
+                    setTimeout(() => computerMove(), 300);
+                }
+                return true;
+            }
+
+            // ==================== 电脑落子 ====================
+            function computerMove() {
+                if (currentMode !== 'pvc' || gameOver || currentPlayer !== WHITE) {
+                    isComputerThinking = false;
+                    return;
+                }
+
+                const emptyCells = [];
+                for (let r = 0; r < BOARD_SIZE; r++)
+                    for (let c = 0; c < BOARD_SIZE; c++)
+                        if (board[r][c] === EMPTY) emptyCells.push([r, c]);
+
+                if (emptyCells.length === 0) {
+                    endGame(null);
+                    isComputerThinking = false;
+                    drawBoard();
+                    return;
+                }
+
+                function evaluatePosition(row, col, player) {
+                    let totalScore = 0;
+                    const directions = [[0,1],[1,0],[1,1],[1,-1]];
+                    for (let [dx, dy] of directions) {
+                        let count = 1, openEnds = 0;
+                        for (let step = 1; step < 5; step++) {
+                            const nr = row + dx * step, nc = col + dy * step;
+                            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                            if (board[nr][nc] === player) count++;
+                            else if (board[nr][nc] === EMPTY) { openEnds++; break; } else break;
+                        }
+                        for (let step = 1; step < 5; step++) {
+                            const nr = row - dx * step, nc = col - dy * step;
+                            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                            if (board[nr][nc] === player) count++;
+                            else if (board[nr][nc] === EMPTY) { openEnds++; break; } else break;
+                        }
+                        if (count >= 5) totalScore += 100000;
+                        else if (count === 4) { if (openEnds >= 1) totalScore += 10000; else totalScore += 1000; }
+                        else if (count === 3) { if (openEnds >= 2) totalScore += 1000; else if (openEnds === 1) totalScore += 300; else totalScore += 50; }
+                        else if (count === 2) { if (openEnds >= 2) totalScore += 100; else if (openEnds === 1) totalScore += 30; else totalScore += 5; }
+                        else if (count === 1) { if (openEnds >= 2) totalScore += 10; else totalScore += 1; }
+                    }
+                    return totalScore;
+                }
+
+                let bestMove = emptyCells[0];
+
+                if (currentDifficulty === 'easy') {
+                    if (Math.random() < 0.7) {
+                        bestMove = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                    } else {
+                        let bestScore = -1;
+                        for (let [r, c] of emptyCells) {
+                            const score = evaluatePosition(r, c, WHITE) + Math.random() * 50;
+                            if (score > bestScore) { bestScore = score; bestMove = [r, c]; }
+                        }
+                    }
+                } else if (currentDifficulty === 'normal') {
+                    let bestScore = -1;
+                    for (let [r, c] of emptyCells) {
+                        const total = evaluatePosition(r, c, WHITE) + evaluatePosition(r, c, BLACK) * 0.9 + Math.random() * 20;
+                        if (total > bestScore) { bestScore = total; bestMove = [r, c]; }
+                    }
+                } else {
+                    let bestScore = -1;
+                    for (let [r, c] of emptyCells) {
+                        const total = evaluatePosition(r, c, WHITE) * 1.1 + evaluatePosition(r, c, BLACK) * 1.05 + Math.random() * 2;
+                        if (total > bestScore) { bestScore = total; bestMove = [r, c]; }
+                    }
+                }
+
+                const [row, col] = bestMove;
+                board[row][col] = WHITE;
+                whiteMoveCount++;
+                lastMove = { row, col };
+
+                drawBoard();
+                updateStatus();
+
+                const winLine = getWinningLine(row, col, WHITE);
+                if (winLine) {
+                    endGame(WHITE, winLine);
+                    drawBoard();
+                    isComputerThinking = false;
+                    return;
+                }
+
+                if (isBoardFull()) {
+                    endGame(null);
+                    drawBoard();
+                    isComputerThinking = false;
+                    return;
+                }
+
+                currentPlayer = BLACK;
+                isComputerThinking = false;
+                updateStatus();
+                drawBoard();
+            }
+
+            // ==================== 画布点击 ====================
+            function handleCanvasClick(event) {
+                if (gameOver || isComputerThinking) return;
+                if (currentMode === 'pvc' && currentPlayer !== BLACK) return;
+
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const mouseX = (event.clientX - rect.left) * scaleX;
+                const mouseY = (event.clientY - rect.top) * scaleY;
+
+                const col = Math.round((mouseX - CELL_SIZE / 2) / CELL_SIZE);
+                const row = Math.round((mouseY - CELL_SIZE / 2) / CELL_SIZE);
+
+                if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return;
+
+                if (board[row][col] !== EMPTY) {
+                    hintText.textContent = '这里已经有棋子了，换个位置吧';
+                    hintText.className = 'hint-text error-text';
+                    setTimeout(() => {
+                        if (!gameOver) {
+                            hintText.className = 'hint-text';
+                            if (currentMode === 'pvc') {
+                                hintText.textContent = currentPlayer === BLACK ? '轮到你了，请落子' : '电脑思考中...';
+                            } else {
+                                hintText.textContent = currentPlayer === BLACK ? '轮到黑方落子' : '轮到白方落子';
+                            }
+                        }
+                    }, 1200);
+                    return;
+                }
+
+                playerMove(row, col);
+            }
+
+            // ==================== 绑定 ====================
+            canvas.addEventListener('click', handleCanvasClick);
+            restartBtn.addEventListener('click', resetGame);
+
+            modeBar.addEventListener('click', function(e) {
+                const btn = e.target.closest('.mode-btn');
+                if (!btn) return;
+                const mode = btn.dataset.mode;
+                if (mode === currentMode) return;
+                currentMode = mode;
+                updateStatusTitle();
+                resetGame();
+                hintText.textContent = `已切换为 ${MODE_NAMES[mode]}`;
+                hintText.className = 'hint-text';
+                setTimeout(() => {
+                    if (!gameOver) {
+                        hintText.textContent = currentMode === 'pvp' ? '轮到黑方落子' : '轮到你了，请落子';
+                    }
+                }, 1200);
+            });
+
+            difficultyBar.addEventListener('click', function(e) {
+                const btn = e.target.closest('.difficulty-btn');
+                if (!btn) return;
+                const diff = btn.dataset.difficulty;
+                if (diff === currentDifficulty) return;
+                currentDifficulty = diff;
+                updateStatusTitle();
+                resetGame();
+                hintText.textContent = `难度已切换为 ${DIFFICULTY_NAMES[diff]}`;
+                hintText.className = 'hint-text';
+                setTimeout(() => {
+                    if (!gameOver) {
+                        hintText.textContent = currentMode === 'pvc' ? '轮到你了，请落子' : '轮到黑方落子';
+                    }
+                }, 1200);
+            });
+
+            blackSkinSelect.addEventListener('change', function() {
+                blackSkin = this.value;
+                updateSkinLabels();
+                updateStatus();
+                drawBoard();
+            });
+            whiteSkinSelect.addEventListener('change', function() {
+                whiteSkin = this.value;
+                updateSkinLabels();
+                updateStatus();
+                drawBoard();
+            });
+
+            // ==================== 初始化 ====================
+            createBackground();
+            initSkinSelects();
+            updateStatusTitle();
+            updateSkinLabels();
+            resetGame();
+
+        })();
+    </script>
+</body>
+</html>

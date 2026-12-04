@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>班会投票器</title>
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #a5b4fc;
+    --accent: #8b5cf6;
+    --text: #1e293b;
+    --text-sub: #64748b;
+    --text-mute: #94a3b8;
+    --line: #e2e8f0;
+    --danger: #ef4444;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+    --shadow-card: 0 24px 64px -16px rgba(30, 41, 59, .35);
+    --shadow-soft: 0 4px 16px rgba(30, 41, 59, .06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #5b4b8a 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 20px 16px 40px; position: relative; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before, body::after {
+    content: ""; position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: .45; pointer-events: none; z-index: 0;
+  }
+  body::before { width: 420px; height: 420px; background: #a78bfa; top: -120px; left: -120px; animation: float1 14s ease-in-out infinite; }
+  body::after { width: 360px; height: 360px; background: #60a5fa; bottom: -100px; right: -100px; animation: float2 16s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(40px,30px) scale(1.1);} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-30px,-40px) scale(1.08);} }
+
+  .app {
+    position: relative; z-index: 1; width: 100%; max-width: 560px;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+    padding: 32px 26px 30px; margin-top: 8px;
+    animation: cardIn .5s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes cardIn { from{opacity:0;transform:translateY(16px) scale(.98);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: panelIn .35s ease; }
+  @keyframes panelIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+  .brand { text-align: center; margin-bottom: 24px; }
+  .brand .logo {
+    width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center; font-size: 28px;
+    box-shadow: 0 10px 24px -6px rgba(99,102,241,.55);
+  }
+  .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+  .brand .subtitle { font-size: 13px; color: var(--text-mute); margin-top: 6px; }
+
+  .steps { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 22px; }
+  .step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-mute); font-weight: 600; }
+  .step .dot {
+    width: 22px; height: 22px; border-radius: 50%; background: #e2e8f0; color: #94a3b8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  }
+  .step.done .dot { background: linear-gradient(135deg,var(--primary),var(--accent)); color: #fff; }
+  .step.done { color: var(--primary-dark); }
+  .step-line { width: 18px; height: 2px; background: #e2e8f0; border-radius: 2px; }
+
+  .mode-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: #f1f5f9; border-radius: var(--radius-md); padding: 5px; margin-bottom: 18px;
+  }
+  .mode-tab {
+    padding: 11px 8px; border: none; border-radius: var(--radius-sm); background: transparent;
+    font-size: 14px; font-weight: 700; color: var(--text-sub); cursor: pointer; transition: .2s; font-family: inherit;
+  }
+  .mode-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 10px rgba(30,41,59,.1); }
+
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--text-sub); margin: 18px 0 8px; letter-spacing: .2px; }
+  input[type=text], input[type=number], textarea {
+    width: 100%; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    font-size: 15px; color: var(--text); background: #f8fafc; outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s; font-family: inherit;
+  }
+  input[type=text]:focus, input[type=number]:focus, textarea:focus {
+    border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+  }
+  input::placeholder, textarea::placeholder { color: #b6c0cf; }
+  textarea { resize: vertical; min-height: 120px; line-height: 1.7; }
+
+  .option-row { display: flex; gap: 8px; margin-bottom: 9px; align-items: center; animation: optIn .25s ease; }
+  @keyframes optIn { from{opacity:0;transform:translateX(-6px);} to{opacity:1;transform:translateX(0);} }
+  .option-row input { flex: 1; }
+  .btn-del {
+    background: #fef2f2; color: var(--danger); border: 1.5px solid #fee2e2; border-radius: var(--radius-sm);
+    width: 42px; height: 44px; font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0; transition: .15s;
+  }
+  .btn-del:hover { background: #fee2e2; }
+
+  .btn {
+    width: 100%; padding: 15px; border: none; border-radius: var(--radius-md);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: transform .12s, box-shadow .2s, opacity .2s, background .2s; margin-top: 20px;
+    font-family: inherit; letter-spacing: .2px;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn-primary { background: linear-gradient(135deg,var(--primary),var(--accent)); color: #fff; box-shadow: 0 12px 28px -8px rgba(99,102,241,.6); }
+  .btn-primary:hover { box-shadow: 0 16px 34px -8px rgba(99,102,241,.7); }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .btn-ghost { background: #f1f5f9; color: var(--text-sub); margin-top: 10px; box-shadow: none; }
+  .btn-ghost:hover { background: #e8eef5; }
+  .btn-danger { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 12px 28px -8px rgba(239,68,68,.6); }
+  .btn-add {
+    background: #eef2ff; color: var(--primary-dark); border: 1.5px dashed #c7d2fe;
+    padding: 12px; border-radius: var(--radius-sm); width: 100%; cursor: pointer;
+    font-size: 14px; font-weight: 700; margin-top: 6px; font-family: inherit; transition: .15s;
+  }
+  .btn-add:hover { background: #e0e7ff; border-color: var(--primary-light); }
+  .btn-mini {
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    cursor: pointer; border: 1.5px solid #c7d2fe; background: #eef2ff; color: var(--primary-dark);
+    font-family: inherit; transition: .15s;
+  }
+  .btn-mini:hover { background: #e0e7ff; }
+
+  .checkbox-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 14px;
+    background: #f8fafc; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+    cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-sub); user-select: none;
+  }
+  .checkbox-row:hover { border-color: var(--primary-light); }
+  .checkbox-row input { width: 19px; height: 19px; accent-color: var(--primary); cursor: pointer; }
+
+  .hint { text-align: center; color: var(--text-mute); font-size: 12px; margin-top: 16px; line-height: 1.7; }
+
+  .roster-preview {
+    margin-top: 14px; padding: 14px 16px; background: #f8fafc;
+    border: 1.5px dashed #cbd5e1; border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--text-sub); line-height: 1.9; max-height: 180px; overflow-y: auto;
+  }
+  .roster-preview .count { font-weight: 800; color: var(--primary-dark); }
+  .roster-preview .names { color: var(--text); }
+  .roster-empty { color: var(--text-mute); }
+
+  .gen-preview { margin-top: 16px; }
+  .gen-preview-title {
+    font-size: 13px; font-weight: 700; color: var(--text-sub);
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .gen-option-card {
+    background: #f8fafc; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin-bottom: 9px;
+  }
+  .gen-option-card .gen-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .gen-option-card .gen-name { font-weight: 800; font-size: 15px; color: var(--text); }
+  .gen-option-card .gen-count { font-size: 12px; color: var(--primary-dark); font-weight: 700; white-space: nowrap; }
+  .gen-option-card .gen-members { font-size: 12.5px; color: var(--text-sub); line-height: 1.7; word-break: break-all; }
+
+  /* 自定义确认条（替代 confirm） */
+  .confirm-bar {
+    display: none;
+    margin-top: 16px; padding: 14px 16px;
+    background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: var(--radius-sm);
+    animation: panelIn .25s ease;
+  }
+  .confirm-bar.show { display: block; }
+  .confirm-bar .confirm-text { font-size: 14px; color: #9a3412; font-weight: 600; margin-bottom: 12px; line-height: 1.6; }
+  .confirm-bar .confirm-actions { display: flex; gap: 10px; }
+  .confirm-bar .confirm-actions .btn { margin-top: 0; padding: 11px; font-size: 14px; }
+
+  .vote-header { text-align: center; margin-bottom: 22px; }
+  .vote-header .topic { font-size: 21px; font-weight: 800; line-height: 1.4; letter-spacing: -.2px; }
+  .vote-header .progress-info { margin-top: 12px; font-size: 13px; color: var(--text-mute); }
+  .badge {
+    display: inline-block; background: #eef2ff; color: var(--primary-dark);
+    font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 20px; margin-left: 4px; vertical-align: middle;
+  }
+
+  .vote-option {
+    display: flex; align-items: center; gap: 14px; padding: 17px 18px;
+    border: 2px solid var(--line); border-radius: var(--radius-md); margin-bottom: 11px;
+    cursor: pointer; transition: .18s; font-size: 16px; font-weight: 600; color: var(--text); background: #fff;
+  }
+  .vote-option:hover { border-color: var(--primary-light); background: #fafbff; }
+  .vote-option.selected {
+    border-color: var(--primary); background: linear-gradient(135deg,#eef2ff,#f5f3ff);
+    box-shadow: 0 0 0 4px rgba(99,102,241,.12), 0 6px 16px -6px rgba(99,102,241,.3);
+  }
+  .vote-option .idx {
+    width: 30px; height: 30px; border-radius: 50%; background: #f1f5f9; color: var(--text-mute);
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
+  }
+  .vote-option.selected .idx { background: linear-gradient(135deg,var(--primary),var(--accent)); color: #fff; }
+  .vote-option .opt-text { flex: 1; }
+  .vote-option .opt-sub { font-size: 12px; color: var(--text-mute); font-weight: 500; margin-top: 2px; }
+
+  .result-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 4px; letter-spacing: -.3px; }
+  .result-sub { text-align: center; font-size: 13px; color: var(--text-mute); margin-bottom: 24px; }
+
+  .result-item { margin-bottom: 18px; }
+  .result-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin-bottom: 8px; }
+  .result-head .name { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .result-head .num { color: var(--primary-dark); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .bar-bg { height: 24px; background: #f1f5f9; border-radius: 12px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 12px; background: linear-gradient(90deg,var(--primary),var(--accent));
+    transition: width .7s cubic-bezier(.22,1,.36,1); display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 10px; color: #fff; font-size: 12px; font-weight: 800; min-width: 0; white-space: nowrap;
+    box-shadow: 0 2px 8px -2px rgba(99,102,241,.5);
+  }
+  .crown { font-size: 15px; }
+  .result-members { font-size: 12px; color: var(--text-mute); margin-top: 6px; line-height: 1.7; word-break: break-all; }
+
+  .total-line {
+    text-align: center; color: var(--text-sub); font-size: 14px; margin-top: 22px;
+    padding: 14px; background: #f8fafc; border-radius: var(--radius-sm); font-weight: 600;
+  }
+
+  .chart-section { margin-top: 30px; padding-top: 26px; border-top: 1.5px dashed var(--line); }
+  .chart-title { font-size: 17px; font-weight: 800; text-align: center; letter-spacing: -.2px; }
+  .chart-sub { text-align: center; color: var(--text-mute); font-size: 12px; margin: 5px 0 22px; }
+  .chart-row { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; animation: chartIn .4s ease backwards; }
+  @keyframes chartIn { from{opacity:0;transform:translateX(-10px);} to{opacity:1;transform:translateX(0);} }
+  .chart-rank {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+    color: #fff; background: #cbd5e1; box-shadow: var(--shadow-soft);
+  }
+  .chart-rank.top1 { background: linear-gradient(135deg,#fbbf24,#f59e0b); }
+  .chart-rank.top2 { background: linear-gradient(135deg,#cbd5e1,#94a3b8); }
+  .chart-rank.top3 { background: linear-gradient(135deg,#f0a072,#d97757); }
+  .chart-label {
+    width: 96px; flex-shrink: 0; font-size: 13px; color: var(--text); font-weight: 700;
+    text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .chart-track { flex: 1; height: 28px; background: #f1f5f9; border-radius: 10px; overflow: hidden; position: relative; }
+  .chart-bar {
+    height: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 9px; color: #fff; font-size: 12px; font-weight: 800;
+    transition: width .85s cubic-bezier(.22,1,.36,1); min-width: 0; white-space: nowrap;
+    box-shadow: 0 2px 10px -2px rgba(30,41,59,.3);
+  }
+  .chart-value { width: 78px; flex-shrink: 0; font-size: 13px; color: var(--text-sub); text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .chart-value small { color: var(--text-mute); font-weight: 600; font-size: 11px; }
+
+  @media (max-width: 420px) {
+    body { padding: 12px 10px 30px; }
+    .app { padding: 26px 18px 24px; border-radius: 20px; }
+    .brand h1 { font-size: 20px; }
+    .vote-header .topic { font-size: 19px; }
+    .chart-label { width: 74px; font-size: 12px; }
+    .chart-value { width: 66px; font-size: 12px; }
+    .chart-row { gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 设置面板 ========== -->
+  <div id="panel-setup" class="panel active">
+    <div class="brand">
+      <div class="logo">🗳️</div>
+      <h1>班会投票器</h1>
+      <p class="subtitle">导入名单 · 自动生成选项 · 依次表决</p>
+    </div>
+
+    <div class="steps">
+      <div class="step done" id="step1"><span class="dot">1</span>导入名单</div>
+      <span class="step-line"></span>
+      <div class="step" id="step2"><span class="dot">2</span>生成选项</div>
+      <span class="step-line"></span>
+      <div class="step" id="step3"><span class="dot">3</span>开始投票</div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="modeGroup" type="button">按人数分组</button>
+      <button class="mode-tab" id="modePerson" type="button">每人一个选项</button>
+    </div>
+
+    <label>投票主题</label>
+    <input type="text" id="topicInput" placeholder="例如：本周班会主题选哪个？" maxlength="60">
+
+    <label>全班学生名单</label>
+    <textarea id="rosterInput" placeholder="每行一个名字，也支持逗号、空格、顿号分隔&#10;例如：&#10;张三&#10;李四&#10;王五"></textarea>
+    <div class="roster-preview" id="rosterPreview">
+      <span class="roster-empty">粘贴名单后这里会显示识别到的学生人数</span>
+    </div>
+
+    <div id="groupSettings">
+      <label>每组人数</label>
+      <input type="number" id="groupSizeInput" value="6" min="2" max="50">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn-mini" id="btnGroup6" type="button">6人一组</button>
+        <button class="btn-mini" id="btnGroup8" type="button">8人一组</button>
+        <button class="btn-mini" id="btnGroup10" type="button">10人一组</button>
+      </div>
+      <button class="btn btn-primary" id="genGroupBtn" type="button" style="margin-top:16px;">按名单生成分组选项</button>
+    </div>
+
+    <div id="personSettings" style="display:none;">
+      <label>选项命名方式</label>
+      <label class="checkbox-row" for="personPrefixCheck" style="margin-top:0;">
+        <input type="checkbox" id="personPrefixCheck">
+        <span>在姓名前加序号（如“1. 张三”）</span>
+      </label>
+      <button class="btn btn-primary" id="genPersonBtn" type="button" style="margin-top:16px;">按名单生成个人选项</button>
+    </div>
+
+    <div class="gen-preview" id="genPreview" style="display:none;">
+      <div class="gen-preview-title">
+        <span>已生成选项（可预览）</span>
+        <button class="btn-mini" id="editOptionsBtn" type="button">手动微调</button>
+      </div>
+      <div id="genPreviewList"></div>
+      <p class="hint" style="margin-top:8px;">确认无误后，在下方设置投票规则并开始</p>
+    </div>
+
+    <div id="manualOptionsWrap" style="display:none;">
+      <label>投票选项（2–10 个）</label>
+      <div id="optionsWrap"></div>
+      <button class="btn-add" id="addOptionBtn" type="button">＋ 添加选项</button>
+    </div>
+
+    <label>参与人数（可选）</label>
+    <input type="number" id="peopleInput" placeholder="填了达到人数自动结束，例如：45" min="1" max="200">
+
+    <label class="checkbox-row" for="multiCheck">
+      <input type="checkbox" id="multiCheck">
+      <span>允许多选（每人可点选多项）</span>
+    </label>
+
+    <button class="btn btn-primary" id="startBtn" type="button">开始投票</button>
+    <p class="hint">数据保存在本机浏览器，刷新不丢失<br>投票结束后可查看票数、占比、成员构成与统计图</p>
+  </div>
+
+  <!-- ========== 投票面板 ========== -->
+  <div id="panel-vote" class="panel">
+    <div class="vote-header">
+      <div class="topic" id="voteTopic"></div>
+      <div class="progress-info" id="progressInfo"></div>
+    </div>
+    <div id="voteOptionsWrap"></div>
+    <button class="btn btn-primary" id="submitVoteBtn" type="button" disabled>提交投票</button>
+    <p class="hint" id="voteHint">请选择后提交，提交后轮到下一位同学。</p>
+    <button class="btn btn-ghost" id="endVoteBtn" type="button">结束投票，公布结果</button>
+  </div>
+
+  <!-- ========== 结果面板 ========== -->
+  <div id="panel-result" class="panel">
+    <div class="result-title">投票结果</div>
+    <div class="result-sub" id="resultSub"></div>
+    <div id="resultWrap"></div>
+    <div class="total-line" id="totalLine"></div>
+
+    <div class="chart-section">
+      <div class="chart-title">票数分布图</div>
+      <div class="chart-sub">按得票数从高到低排列</div>
+      <div id="chartWrap"></div>
+    </div>
+
+    <!-- 自定义确认条：点「重新开始」先显示它，再点「确认清空」才执行 -->
+    <div class="confirm-bar" id="confirmBar">
+      <div class="confirm-text">确定清空本次投票数据，重新开始吗？清空后不可恢复。</div>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="cancelResetBtn" type="button">取消</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button">确认清空</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="restartBtn" type="button" style="margin-top:26px;">重新开始一轮投票</button>
+    <button class="btn btn-ghost" id="backToSetupBtn" type="button">返回设置页</button>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+
+var STORAGE_KEY = 'classVoteData';
+var state = null;
+var selectedIdx = null;
+var DEFAULT_OPTIONS = ['选项 A', '选项 B'];
+var CHART_COLORS = [
+  'linear-gradient(90deg,#6366f1,#8b5cf6)',
+  'linear-gradient(90deg,#ec4899,#f43f5e)',
+  'linear-gradient(90deg,#06b6d4,#3b82f6)',
+  'linear-gradient(90deg,#10b981,#22d3ee)',
+  'linear-gradient(90deg,#f59e0b,#f97316)',
+  'linear-gradient(90deg,#8b5cf6,#d946ef)',
+  'linear-gradient(90deg,#14b8a6,#0ea5e9)',
+  'linear-gradient(90deg,#f43f5e,#fb7185)',
+  'linear-gradient(90deg,#84cc16,#22c55e)',
+  'linear-gradient(90deg,#f97316,#facc15)'
+];
+
+var currentMode = 'group';
+var generatedOptions = [];
+var showManual = false;
+
+/* ===== 关键：epoch 令牌，杜绝重置后旧定时器回调 ===== */
+var epoch = 0;
+var pendingTimers = [];
+
+function later(fn, ms) {
+  var myEpoch = epoch;
+  var id = setTimeout(function () {
+    if (myEpoch !== epoch) return;   // 已被重置，丢弃
+    fn();
+  }, ms);
+  pendingTimers.push(id);
+  return id;
+}
+function clearAllTimers() {
+  for (var i = 0; i < pendingTimers.length; i++) clearTimeout(pendingTimers[i]);
+  pendingTimers = [];
+}
+
+function $(id) { return document.getElementById(id); }
+
+function showPanel(name) {
+  var panels = document.querySelectorAll('.panel');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  var target = document.getElementById('panel-' + name);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) { return null; }
+}
+function clearStorage() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+}
+
+/* ---------- 名单解析 ---------- */
+function parseRoster(text) {
+  var parts = text.split(/[\n\r,，、;；\s]+/);
+  var names = [];
+  var seen = {};
+  for (var i = 0; i < parts.length; i++) {
+    var n = parts[i].trim();
+    if (!n) continue;
+    if (seen[n]) continue;
+    seen[n] = true;
+    names.push(n);
+  }
+  return names;
+}
+
+function updateRosterPreview() {
+  var names = parseRoster($('rosterInput').value);
+  var el = $('rosterPreview');
+  if (names.length === 0) {
+    el.innerHTML = '<span class="roster-empty">粘贴名单后这里会显示识别到的学生人数</span>';
+    updateSteps();
+    return;
+  }
+  var previewNames = names.slice(0, 30).join('、');
+  if (names.length > 30) previewNames += ' …';
+  el.innerHTML = '识别到 <span class="count">' + names.length + '</span> 名学生：<br><span class="names">' + previewNames + '</span>';
+  updateSteps();
+}
+
+function updateSteps() {
+  var names = parseRoster($('rosterInput').value);
+  var hasGenerated = generatedOptions.length > 0;
+  $('step1').className = 'step' + (names.length > 0 ? ' done' : '');
+  $('step2').className = 'step' + (hasGenerated ? ' done' : '');
+  $('step3').className = 'step' + (hasGenerated && names.length > 0 ? ' done' : '');
+}
+
+/* ---------- 模式切换 ---------- */
+$('modeGroup').onclick = function () {
+  currentMode = 'group';
+  $('modeGroup').classList.add('active');
+  $('modePerson').classList.remove('active');
+  $('groupSettings').style.display = '';
+  $('personSettings').style.display = 'none';
+};
+$('modePerson').onclick = function () {
+  currentMode = 'person';
+  $('modePerson').classList.add('active');
+  $('modeGroup').classList.remove('active');
+  $('groupSettings').style.display = 'none';
+  $('personSettings').style.display = '';
+};
+
+/* ---------- 分组生成 ---------- */
+$('btnGroup6').onclick = function () { $('groupSizeInput').value = 6; };
+$('btnGroup8').onclick = function () { $('groupSizeInput').value = 8; };
+$('btnGroup10').onclick = function () { $('groupSizeInput').value = 10; };
+
+$('genGroupBtn').onclick = function () {
+  var names = parseRoster($('rosterInput').value);
+  if (names.length < 2) { alert('请先粘贴至少 2 名学生的名单'); return; }
+  var size = parseInt($('groupSizeInput').value, 10) || 6;
+  if (size < 2) { alert('每组人数至少为 2'); return; }
+
+  var shuffled = names.slice();
+  for (var i = shuffled.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+  }
+
+  var groupCount = Math.ceil(shuffled.length / size);
+  var groups = [];
+  var base = Math.floor(shuffled.length / groupCount);
+  var extra = shuffled.length % groupCount;
+  var idx = 0;
+  for (var gi = 0; gi < groupCount; gi++) {
+    var take = base + (gi < extra ? 1 : 0);
+    groups.push(shuffled.slice(idx, idx + take));
+    idx += take;
+  }
+
+  generatedOptions = groups.map(function (members, i) {
+    return { name: '第 ' + (i + 1) + ' 组', members: members };
+  });
+
+  renderGenPreview();
+  showManual = false;
+  $('manualOptionsWrap').style.display = 'none';
+  $('editOptionsBtn').textContent = '手动微调';
+  updateSteps();
+};
+
+/* ---------- 每人一个选项 ---------- */
+$('genPersonBtn').onclick = function () {
+  var names = parseRoster($('rosterInput').value);
+  if (names.length < 2) { alert('请先粘贴至少 2 名学生的名单'); return; }
+  if (names.length > 10) {
+    if (!confirm('名单有 ' + names.length + ' 人，超过 10 个选项上限。\n是否只取前 10 人作为候选？')) return;
+    names = names.slice(0, 10);
+  }
+  var withPrefix = $('personPrefixCheck').checked;
+
+  generatedOptions = names.map(function (name, i) {
+    return { name: withPrefix ? (i + 1) + '. ' + name : name, members: [name] };
+  });
+
+  renderGenPreview();
+  showManual = false;
+  $('manualOptionsWrap').style.display = 'none';
+  $('editOptionsBtn').textContent = '手动微调';
+  updateSteps();
+};
+
+/* ---------- 生成选项预览 ---------- */
+function renderGenPreview() {
+  var box = $('genPreview');
+  var list = $('genPreviewList');
+  if (!generatedOptions.length) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = '';
+  list.innerHTML = '';
+
+  generatedOptions.forEach(function (opt) {
+    var card = document.createElement('div');
+    card.className = 'gen-option-card';
+
+    var head = document.createElement('div');
+    head.className = 'gen-head';
+
+    var name = document.createElement('span');
+    name.className = 'gen-name';
+    name.textContent = opt.name;
+
+    var count = document.createElement('span');
+    count.className = 'gen-count';
+    count.textContent = opt.members.length + ' 人';
+
+    head.appendChild(name);
+    head.appendChild(count);
+
+    var members = document.createElement('div');
+    members.className = 'gen-members';
+    members.textContent = opt.members.join('、');
+
+    card.appendChild(head);
+    card.appendChild(members);
+    list.appendChild(card);
+  });
+}
+
+/* ---------- 手动微调 ---------- */
+$('editOptionsBtn').onclick = function () {
+  showManual = !showManual;
+  if (showManual) {
+    $('manualOptionsWrap').style.display = '';
+    var names = generatedOptions.map(function (o) { return o.name; });
+    if (names.length < 2) names = DEFAULT_OPTIONS;
+    renderSetupOptions(names);
+    $('editOptionsBtn').textContent = '收起手动编辑';
+  } else {
+    $('manualOptionsWrap').style.display = 'none';
+    $('editOptionsBtn').textContent = '手动微调';
+  }
+};
+
+/* ---------- 手动选项渲染 ---------- */
+function renderSetupOptions(options) {
+  var wrap = $('optionsWrap');
+  wrap.innerHTML = '';
+  options.forEach(function (opt, i) {
+    var row = document.createElement('div');
+    row.className = 'option-row';
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.value = opt;
+    input.placeholder = '选项 ' + (i + 1);
+    input.maxLength = 30;
+
+    var del = document.createElement('button');
+    del.className = 'btn-del';
+    del.type = 'button';
+    del.textContent = '✕';
+    del.title = '删除';
+    del.onclick = function () {
+      var inputs = getSetupOptions();
+      if (inputs.length <= 2) { alert('至少需要 2 个选项'); return; }
+      inputs.splice(i, 1);
+      renderSetupOptions(inputs);
+    };
+
+    row.appendChild(input);
+    row.appendChild(del);
+    wrap.appendChild(row);
+  });
+}
+
+function getSetupOptions() {
+  var inputs = $('optionsWrap').querySelectorAll('input');
+  var arr = [];
+  for (var i = 0; i < inputs.length; i++) {
+    var v = inputs[i].value.trim();
+    if (v) arr.push(v);
+  }
+  return arr;
+}
+
+$('addOptionBtn').onclick = function () {
+  var cur = getSetupOptions();
+  if (cur.length >= 10) { alert('最多 10 个选项'); return; }
+  cur.push('选项 ' + (cur.length + 1));
+  renderSetupOptions(cur);
+};
+
+$('rosterInput').oninput = updateRosterPreview;
+
+/* ---------- 开始投票 ---------- */
+$('startBtn').onclick = function () {
+  try {
+    var topic = $('topicInput').value.trim();
+    var people = parseInt($('peopleInput').value, 10) || 0;
+    var multi = $('multiCheck').checked;
+
+    if (!topic) { alert('请填写投票主题'); return; }
+
+    var options, optionMembers;
+
+    if (showManual) {
+      options = getSetupOptions();
+      if (options.length < 2) { alert('至少需要 2 个选项'); return; }
+      optionMembers = options.map(function (name) {
+        for (var i = 0; i < generatedOptions.length; i++) {
+          if (generatedOptions[i].name === name) return generatedOptions[i].members;
+        }
+        return [];
+      });
+    } else {
+      if (!generatedOptions.length) {
+        alert('请先点击“生成选项”按钮，或点击“手动微调”手动填写选项');
+        return;
+      }
+      options = generatedOptions.map(function (o) { return o.name; });
+      optionMembers = generatedOptions.map(function (o) { return o.members; });
+    }
+
+    if (options.length < 2) { alert('至少需要 2 个选项'); return; }
+
+    var seen = {};
+    for (var i = 0; i < options.length; i++) {
+      if (seen[options[i]]) { alert('选项不能重复：' + options[i]); return; }
+      seen[options[i]] = true;
+    }
+
+    state = {
+      topic: topic,
+      options: options,
+      optionMembers: optionMembers,
+      people: people,
+      multi: multi,
+      votes: options.map(function () { return 0; }),
+      voters: 0,
+      votedFlag: false,
+      status: 'voting'
+    };
+    selectedIdx = null;
+    save();
+    renderVotePanel();
+    showPanel('vote');
+  } catch (err) {
+    alert('开始投票时出错：' + err.message);
+    console.error(err);
+  }
+};
+
+/* ---------- 投票面板 ---------- */
+function renderVotePanel() {
+  $('voteTopic').textContent = state.topic;
+  var wrap = $('voteOptionsWrap');
+  wrap.innerHTML = '';
+  selectedIdx = state.multi ? {} : null;
+
+  state.options.forEach(function (opt, i) {
+    var div = document.createElement('div');
+    div.className = 'vote-option';
+
+    var idxSpan = document.createElement('span');
+    idxSpan.className = 'idx';
+    idxSpan.textContent = i + 1;
+
+    var textWrap = document.createElement('div');
+    textWrap.className = 'opt-text';
+
+    var textSpan = document.createElement('div');
+    textSpan.textContent = opt;
+    textWrap.appendChild(textSpan);
+
+    var members = state.optionMembers && state.optionMembers[i];
+    if (members && members.length) {
+      var sub = document.createElement('div');
+      sub.className = 'opt-sub';
+      var showNames = members.slice(0, 5).join('、');
+      if (members.length > 5) showNames += ' 等 ' + members.length + ' 人';
+      sub.textContent = showNames;
+      textWrap.appendChild(sub);
+    }
+
+    div.appendChild(idxSpan);
+    div.appendChild(textWrap);
+
+    div.onclick = function () {
+      if (state.votedFlag) return;
+      if (state.multi) {
+        if (selectedIdx[i]) delete selectedIdx[i];
+        else selectedIdx[i] = true;
+        div.classList.toggle('selected');
+      } else {
+        selectedIdx = i;
+        var all = wrap.querySelectorAll('.vote-option');
+        for (var j = 0; j < all.length; j++) {
+          all[j].classList.toggle('selected', j === i);
+        }
+      }
+      updateSubmitBtn();
+    };
+    wrap.appendChild(div);
+  });
+  updateProgress();
+  updateSubmitBtn();
+}
+
+function updateProgress() {
+  var p = state.people;
+  var tag = state.multi ? '多选' : '单选';
+  if (p) {
+    $('progressInfo').innerHTML = '已投票 <b>' + state.voters + '</b> / ' + p +
+      ' 人 <span class="badge">' + tag + '</span>';
+  } else {
+    $('progressInfo').innerHTML = '已投票 <b>' + state.voters +
+      '</b> 人 <span class="badge">' + tag + '</span>';
+  }
+}
+
+function updateSubmitBtn() {
+  var btn = $('submitVoteBtn');
+  var hasSel;
+  if (state.multi) {
+    hasSel = false;
+    for (var k in selectedIdx) { if (selectedIdx[k]) { hasSel = true; break; } }
+  } else {
+    hasSel = selectedIdx !== null;
+  }
+  btn.disabled = state.votedFlag || !hasSel;
+  btn.textContent = state.votedFlag ? '已提交，请下一位同学' : '提交投票';
+}
+
+/* ---------- 提交投票 ---------- */
+$('submitVoteBtn').onclick = function () {
+  if (state.votedFlag) return;
+
+  var hasSel;
+  if (state.multi) {
+    hasSel = false;
+    for (var k in selectedIdx) { if (selectedIdx[k]) { hasSel = true; break; } }
+  } else {
+    hasSel = selectedIdx !== null;
+  }
+  if (!hasSel) { alert('请先选择选项'); return; }
+
+  if (state.people && state.voters >= state.people) {
+    alert('已达到设定人数上限，投票结束。');
+    finishVote();
+    return;
+  }
+
+  if (state.multi) {
+    for (var key in selectedIdx) {
+      if (selectedIdx[key]) state.votes[parseInt(key, 10)]++;
+    }
+  } else {
+    state.votes[selectedIdx]++;
+  }
+  state.voters++;
+  state.votedFlag = true;
+  save();
+
+  if (state.people && state.voters >= state.people) {
+    later(function () {
+      alert('所有同学已投票完毕！');
+      finishVote();
+    }, 100);
+    return;
+  }
+
+  $('voteHint').textContent = '✅ 投票成功！请将设备交给下一位同学。';
+  updateProgress();
+  updateSubmitBtn();
+
+  later(function () {
+    if (!state || state.status !== 'voting') return;
+    state.votedFlag = false;
+    save();
+    selectedIdx = state.multi ? {} : null;
+    var all = document.querySelectorAll('.vote-option');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+    $('voteHint').textContent = '请选择后提交，提交后轮到下一位同学。';
+    updateSubmitBtn();
+  }, 800);
+};
+
+/* ---------- 结束投票 ---------- */
+$('endVoteBtn').onclick = function () {
+  if (state.voters === 0) { alert('还没有人投票哦'); return; }
+  if (!confirm('已有 ' + state.voters + ' 人投票，确定结束并公布结果吗？')) return;
+  finishVote();
+};
+
+function finishVote() {
+  if (!state) return;
+  state.status = 'finished';
+  save();
+  renderResult();
+  showPanel('result');
+}
+
+/* ---------- 结果展示 ---------- */
+function renderResult() {
+  var wrap = $('resultWrap');
+  wrap.innerHTML = '';
+
+  var total = 0;
+  for (var i = 0; i < state.votes.length; i++) total += state.votes[i];
+
+  var max = 1;
+  for (var j = 0; j < state.votes.length; j++) {
+    if (state.votes[j] > max) max = state.votes[j];
+  }
+  var topVotes = 0;
+  for (var t = 0; t < state.votes.length; t++) {
+    if (state.votes[t] > topVotes) topVotes = state.votes[t];
+  }
+
+  $('resultSub').textContent = state.topic;
+
+  state.options.forEach(function (opt, i) {
+    var v = state.votes[i];
+    var pct = total ? (v / total * 100) : 0;
+    var barPct = total ? (v / max * 100) : 0;
+
+    var item = document.createElement('div');
+    item.className = 'result-item';
+
+    var head = document.createElement('div');
+    head.className = 'result-head';
+
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'name';
+    if (v > 0 && v === topVotes) {
+      var crown = document.createElement('span');
+      crown.className = 'crown';
+      crown.textContent = '👑';
+      nameSpan.appendChild(crown);
+    }
+    nameSpan.appendChild(document.createTextNode(opt));
+
+    var numSpan = document.createElement('span');
+    numSpan.className = 'num';
+    numSpan.textContent = v + ' 票 · ' + pct.toFixed(1) + '%';
+
+    head.appendChild(nameSpan);
+    head.appendChild(numSpan);
+
+    var barBg = document.createElement('div');
+    barBg.className = 'bar-bg';
+
+    var barFill = document.createElement('div');
+    barFill.className = 'bar-fill';
+    barFill.style.width = '0%';
+    if (pct >= 12) barFill.textContent = pct.toFixed(0) + '%';
+
+    barBg.appendChild(barFill);
+    item.appendChild(head);
+    item.appendChild(barBg);
+
+    var members = state.optionMembers && state.optionMembers[i];
+    if (members && members.length) {
+      var mem = document.createElement('div');
+      mem.className = 'result-members';
+      mem.textContent = '成员：' + members.join('、');
+      item.appendChild(mem);
+    }
+
+    wrap.appendChild(item);
+
+    later(function () {
+      barFill.style.width = barPct + '%';
+    }, 80 + i * 60);
+  });
+
+  $('totalLine').textContent = '共 ' + state.voters + ' 人参与投票 · 有效票数 ' + total + ' 票';
+  renderChart(total);
+}
+
+/* ---------- 条形统计图 ---------- */
+function renderChart(total) {
+  var wrap = $('chartWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  var rows = state.options.map(function (opt, i) {
+    return { name: opt, votes: state.votes[i], pct: total ? (state.votes[i] / total * 100) : 0 };
+  });
+  rows.sort(function (a, b) { return b.votes - a.votes; });
+
+  var maxVotes = 1;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].votes > maxVotes) maxVotes = rows[i].votes;
+  }
+
+  rows.forEach(function (row, idx) {
+    var line = document.createElement('div');
+    line.className = 'chart-row';
+    line.style.animationDelay = (idx * 60) + 'ms';
+
+    var rank = document.createElement('div');
+    rank.className = 'chart-rank' + (idx === 0 ? ' top1' : idx === 1 ? ' top2' : idx === 2 ? ' top3' : '');
+    rank.textContent = idx + 1;
+
+    var label = document.createElement('div');
+    label.className = 'chart-label';
+    label.textContent = row.name;
+    label.title = row.name;
+
+    var track = document.createElement('div');
+    track.className = 'chart-track';
+
+    var bar = document.createElement('div');
+    bar.className = 'chart-bar';
+    bar.style.background = CHART_COLORS[idx % CHART_COLORS.length];
+    bar.style.width = '0%';
+    if (row.votes > 0) bar.textContent = row.votes + ' 票';
+    track.appendChild(bar);
+
+    var val = document.createElement('div');
+    val.className = 'chart-value';
+    val.innerHTML = row.votes + ' <small>(' + row.pct.toFixed(1) + '%)</small>';
+
+    line.appendChild(rank);
+    line.appendChild(label);
+    line.appendChild(track);
+    line.appendChild(val);
+    wrap.appendChild(line);
+
+    later(function () {
+      var w = maxVotes ? (row.votes / maxVotes * 100) : 0;
+      bar.style.width = (w > 0 ? Math.max(w, 5) : 0) + '%';
+    }, 120 + idx * 80);
+  });
+}
+
+/* ---------- 彻底重置（带 epoch 保护） ---------- */
+function resetAll() {
+  epoch++;                 // 作废所有旧定时器回调
+  clearAllTimers();
+
+  state = null;
+  selectedIdx = null;
+  generatedOptions = [];
+  showManual = false;
+  clearStorage();
+
+  $('topicInput').value = '';
+  $('rosterInput').value = '';
+  $('groupSizeInput').value = '6';
+  $('peopleInput').value = '';
+  $('multiCheck').checked = false;
+  $('personPrefixCheck').checked = false;
+  $('genPreview').style.display = 'none';
+  $('genPreviewList').innerHTML = '';
+  $('manualOptionsWrap').style.display = 'none';
+  $('editOptionsBtn').textContent = '手动微调';
+  $('rosterPreview').innerHTML = '<span class="roster-empty">粘贴名单后这里会显示识别到的学生人数</span>';
+  $('confirmBar').classList.remove('show');
+
+  $('resultWrap').innerHTML = '';
+  $('chartWrap').innerHTML = '';
+  $('totalLine').textContent = '';
+  $('resultSub').textContent = '';
+
+  $('voteOptionsWrap').innerHTML = '';
+  $('voteTopic').textContent = '';
+  $('progressInfo').innerHTML = '';
+  $('voteHint').textContent = '请选择后提交，提交后轮到下一位同学。';
+  $('submitVoteBtn').disabled = true;
+  $('submitVoteBtn').textContent = '提交投票';
+
+  updateSteps();
+  showPanel('setup');
+}
+
+/* 结果页按钮：先弹自定义确认条，再确认才重置 */
+$('restartBtn').onclick = function () {
+  $('confirmBar').classList.add('show');
+  $('restartBtn').style.display = 'none';
+};
+$('backToSetupBtn').onclick = function () {
+  $('confirmBar').classList.add('show');
+  $('restartBtn').style.display = 'none';
+};
+$('cancelResetBtn').onclick = function () {
+  $('confirmBar').classList.remove('show');
+  $('restartBtn').style.display = '';
+};
+$('confirmResetBtn').onclick = function () {
+  resetAll();
+};
+
+/* ---------- 初始化 ---------- */
+(function init() {
+  updateRosterPreview();
+  var saved = load();
+  if (saved && saved.options && saved.topic) {
+    state = saved;
+    if (saved.status === 'finished') {
+      renderResult();
+      showPanel('result');
+    } else {
+      state.votedFlag = false;
+      save();
+      renderVotePanel();
+      showPanel('vote');
+    }
+  }
+})();
+</script>
+</body>
+</html>
